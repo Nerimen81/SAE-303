@@ -1,116 +1,233 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Nunito+Sans:wght@400;600;700&display=swap');
+
 :root {
-  --vert: #2f6b3f;
-  --vert-clair: #e7f1ea;
-  --bleu: #1a66b0;
-  --texte: #1f2328;
-  --gris: #6b7280;
-  --fond: #f6f7f5;
-  --carte: #ffffff;
-  --ok: #2f8f4e;
-  --sec: #c97a1a;
-  --humide: #1a66b0;
-  --inconnu: #6b7280;
+  --blush:      #f4ddd3;   /* fond rosé poudré */
+  --blush-fonce:#ecccbf;
+  --creme:      #fbeee8;   /* cartes */
+  --bordeaux:   #552a28;   /* brun-bordeaux foncé */
+  --bordeaux-2: #6d3a35;
+  --vert:       #3f6b43;   /* vert feuille */
+  --vert-clair: #8aa98c;
+  --vert-pastel:#cdd8c4;
+  --terre:      #b5713f;   /* terracotta */
+  --texte:      #4a2b28;
+  --doux:       #8a6a63;   /* texte secondaire */
+  --radius:     22px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--fond);
+  font-family: 'Nunito Sans', system-ui, sans-serif;
   color: var(--texte);
-  line-height: 1.4;
+  background: var(--blush);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
 }
 
+/* feuilles en filigrane */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  width: 420px; height: 420px;
+  background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 95C50 60 20 45 10 15 45 20 55 50 55 95z' fill='%233f6b43'/%3E%3Cpath d='M52 95C52 55 80 42 92 12 55 15 48 48 48 95z' fill='%233f6b43'/%3E%3C/svg%3E");
+  opacity: .06;
+  pointer-events: none;
+  z-index: 0;
+}
+body::before { top: -120px; right: -90px; transform: rotate(18deg); }
+body::after  { bottom: -140px; left: -110px; transform: rotate(-150deg); }
+
+/* en-tête */
 .topbar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
-  background: var(--vert);
-  color: #fff;
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 34px 24px 10px;
 }
-.topbar h1 { font-size: 1.25rem; }
-.btn-ar {
-  background: rgba(255,255,255,.15);
-  color: #fff;
-  text-decoration: none;
-  padding: 8px 14px;
-  border-radius: 999px;
+.marque {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.marque h1 {
+  font-family: 'Fraunces', serif;
   font-weight: 600;
-  font-size: .95rem;
+  font-size: 1.9rem;
+  color: var(--vert);
+  letter-spacing: .5px;
+}
+.marque .sous { font-size: .85rem; color: var(--doux); font-style: italic; }
+
+.btn-ar {
+  background: var(--bordeaux);
+  color: var(--creme);
+  text-decoration: none;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .9rem;
+  transition: background .2s;
+}
+.btn-ar:hover { background: var(--bordeaux-2); }
+
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 10px 24px 48px;
 }
 
-main { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; }
-
-.etat { color: var(--gris); margin-bottom: 16px; }
+.etat {
+  color: var(--doux);
+  font-size: .92rem;
+  margin: 6px 0 22px;
+}
+.etat.erreur { color: #9c3b2e; }
 
 .grille {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 22px;
 }
 
+/* carte plante */
 .carte {
-  background: var(--carte);
-  border-radius: 14px;
-  padding: 18px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  background: var(--creme);
+  border-radius: var(--radius);
+  padding: 26px 26px 22px;
+  box-shadow: 0 10px 30px rgba(85, 42, 40, .10);
 }
 
-.carte .nom { font-size: 1.1rem; font-weight: 700; }
-.carte .espece { color: var(--gris); font-size: .85rem; margin-bottom: 14px; }
+.carte-tete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.carte-tete .nom {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.55rem;
+  line-height: 1.1;
+  color: var(--bordeaux);
+}
+.carte-tete .espece {
+  font-size: .82rem;
+  color: var(--vert);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-top: 4px;
+}
 
-/* Le gros chiffre (humidité) */
-.hero {
+.badge {
+  flex-shrink: 0;
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .78rem;
+  color: var(--creme);
+  background: var(--vert);
+  white-space: nowrap;
+}
+.badge.dry { background: var(--terre); }
+.badge.wet { background: #5a7f92; }
+.badge.unknown { background: var(--vert-clair); }
+
+/* mesure principale */
+.principale {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+.principale .valeur {
+  font-family: 'Fraunces', serif;
+  font-size: 3.2rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--vert);
+}
+.principale .valeur .unite { font-size: 1.4rem; margin-left: 2px; }
+.principale .intitule { font-size: .95rem; color: var(--doux); }
+
+/* jauge */
+.jauge { margin: 18px 0 4px; }
+.jauge-piste {
+  position: relative;
+  height: 8px;
+  background: var(--blush-fonce);
+  border-radius: 999px;
+}
+.jauge-zone {
+  position: absolute; top: 0; bottom: 0; left: 8%; right: 8%;
+  background: var(--vert-pastel);
+  border-radius: 999px;
+}
+.jauge-curseur {
+  position: absolute; top: 50%;
+  width: 16px; height: 16px;
+  background: var(--bordeaux);
+  border: 3px solid var(--creme);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 6px rgba(85,42,40,.3);
+}
+.jauge-bornes {
+  display: flex;
+  justify-content: space-between;
+  font-size: .72rem;
+  color: var(--doux);
+  margin-top: 8px;
+}
+
+/* détails */
+.details {
+  margin-top: 20px;
+  border-top: 1px solid var(--blush-fonce);
+  padding-top: 8px;
+}
+.details .ligne {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(181,113,63,.12);
 }
-.hero .chiffre { font-size: 2.6rem; font-weight: 800; color: var(--bleu); line-height: 1; }
-.hero .chiffre small { font-size: 1.2rem; font-weight: 600; }
-
-.badge {
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: .8rem;
-  color: #fff;
-  white-space: nowrap;
+.details .ligne:last-child { border-bottom: none; }
+.details dt { font-size: .9rem; color: var(--doux); }
+.details dd {
+  font-family: 'Fraunces', serif;
+  font-size: 1.05rem;
+  color: var(--texte);
 }
-.badge.ok { background: var(--ok); }
-.badge.dry { background: var(--sec); }
-.badge.wet { background: var(--humide); }
-.badge.unknown { background: var(--inconnu); }
 
-.label-hum { color: var(--gris); font-size: .85rem; margin-bottom: 8px; }
+.lieu {
+  margin-top: 16px;
+  font-size: .78rem;
+  color: var(--vert-clair);
+  letter-spacing: .5px;
+}
 
-/* La barre min —●— max */
-.barre {
+footer {
   position: relative;
-  height: 10px;
-  background: #e5e7eb;
-  border-radius: 999px;
-  margin: 6px 0 4px;
+  z-index: 1;
+  text-align: center;
+  color: var(--doux);
+  font-size: .8rem;
+  padding: 10px 24px 40px;
 }
-.barre .zone {
-  position: absolute; top: 0; bottom: 0;
-  background: #bcd9c6; border-radius: 999px;
+
+@media (max-width: 520px) {
+  .marque h1 { font-size: 1.5rem; }
+  .marque .sous { display: none; }
 }
-.barre .curseur {
-  position: absolute; top: -3px;
-  width: 4px; height: 16px;
-  background: #111; border-radius: 2px;
-  transform: translateX(-50%);
-}
-.bornes { display: flex; justify-content: space-between; font-size: .75rem; color: var(--gris); }
-
-/* Les autres mesures */
-.autres { list-style: none; margin-top: 14px; border-top: 1px solid #eee; padding-top: 12px; }
-.autres li { display: flex; justify-content: space-between; font-size: .9rem; padding: 3px 0; }
-.autres li span:last-child { font-weight: 600; }
-
-.erreur { color: #b42318; }
-
-footer { text-align: center; color: var(--gris); font-size: .8rem; padding: 20px; }

@@ -4,11 +4,11 @@
 const etat = document.querySelector("#etat");
 const grille = document.querySelector("#plantes");
 
-// Affiche une valeur, ou un tiret si elle est absente (null).
-function valeur(m) {
+// Formate un nombre à la française (15.2 -> "15,2"), ou un tiret si absent.
+function formate(m) {
   if (m.v === null || m.v === undefined) return "—";
-  const unite = m.unit ? " " + m.unit : "";
-  return m.v + unite;
+  const nombre = m.v.toLocaleString("fr-FR");
+  return m.unit ? `${nombre} ${m.unit}` : nombre;
 }
 
 // Récupère une plante : .../plants/{code}
@@ -19,51 +19,61 @@ async function chargerPlante(code) {
   return json.data;
 }
 
-// Construit la carte HTML d'une plante.
+// Construit la carte d'une plante.
 function carte(p) {
   const hum = p.latest.find(m => m.sensor === "soil_moisture");
   const sol = p.soil_status || {};
 
-  // Position du curseur sur la barre (entre min et max)
+  // Position du curseur sur la jauge (entre min et max)
   let pos = 50;
   if (sol.moisture != null && sol.min != null && sol.max != null && sol.max > sol.min) {
     pos = ((sol.moisture - sol.min) / (sol.max - sol.min)) * 100;
-    pos = Math.max(0, Math.min(100, pos));
+    pos = Math.max(4, Math.min(96, pos));
   }
 
-  // Les autres mesures (tout sauf l'humidité, déjà en gros)
-  const autres = p.latest
+  // Les autres mesures (tout sauf l'humidité, déjà en grand)
+  const lignes = p.latest
     .filter(m => m.sensor !== "soil_moisture")
-    .map(m => `<li><span>${m.label}</span><span>${valeur(m)}</span></li>`)
+    .map(m => `<div class="ligne"><dt>${m.label}</dt><dd>${formate(m)}</dd></div>`)
     .join("");
 
-  const badgeClasse = sol.state || "unknown";
-  const badgeTexte = sol.label ? `Sol ${sol.label}` : "Sol inconnu";
-  const humTexte = hum ? valeur(hum) : "—";
+  const etatSol = sol.state || "unknown";
+  const texteSol = sol.label ? `Sol ${sol.label}` : "Sol inconnu";
+  const valeurHum = hum && hum.v !== null ? hum.v.toLocaleString("fr-FR") : "—";
 
-  const div = document.createElement("div");
-  div.className = "carte";
-  div.innerHTML = `
-    <div class="nom">${p.name}</div>
-    <div class="espece">${p.species?.common_name ?? ""} · ${p.location?.note ?? ""}</div>
+  const article = document.createElement("article");
+  article.className = "carte";
+  article.innerHTML = `
+    <header class="carte-tete">
+      <div>
+        <h2 class="nom">${p.name}</h2>
+        <p class="espece">${p.species?.common_name ?? ""}</p>
+      </div>
+      <span class="badge ${etatSol}">${texteSol}</span>
+    </header>
 
-    <div class="hero">
-      <div class="chiffre">${hum && hum.v !== null ? hum.v : "—"}<small> %</small></div>
-      <span class="badge ${badgeClasse}">${badgeTexte}</span>
-    </div>
-    <div class="label-hum">Humidité du sol</div>
-
-    <div class="barre">
-      <div class="curseur" style="left:${pos}%"></div>
-    </div>
-    <div class="bornes">
-      <span>${sol.min ?? "?"} %</span>
-      <span>${sol.max ?? "?"} %</span>
+    <div class="principale">
+      <span class="valeur">${valeurHum}<span class="unite">%</span></span>
+      <span class="intitule">Humidité du sol</span>
     </div>
 
-    <ul class="autres">${autres}</ul>
+    <div class="jauge">
+      <div class="jauge-piste">
+        <span class="jauge-zone"></span>
+        <span class="jauge-curseur" style="left:${pos}%"></span>
+      </div>
+      <div class="jauge-bornes">
+        <span>${sol.min ?? "?"} %</span>
+        <span>idéal</span>
+        <span>${sol.max ?? "?"} %</span>
+      </div>
+    </div>
+
+    <dl class="details">${lignes}</dl>
+
+    <p class="lieu">${p.tracker?.name ?? p.location?.note ?? ""}</p>
   `;
-  return div;
+  return article;
 }
 
 // Lance tout.
@@ -76,7 +86,7 @@ async function demarrer() {
     const plantes = await Promise.all(CONFIG.PLANTES.map(chargerPlante));
     grille.innerHTML = "";
     plantes.forEach(p => grille.appendChild(carte(p)));
-    etat.textContent = `${plantes.length} plante(s) · mesures du jardin en direct`;
+    etat.textContent = `${plantes.length} plante${plantes.length > 1 ? "s" : ""} — mesures du jardin en direct`;
   } catch (e) {
     etat.className = "etat erreur";
     etat.textContent = "Erreur de chargement : " + e.message;
