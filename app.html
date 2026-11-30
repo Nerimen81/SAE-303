@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon jardin connecté</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard">
+  <div class="corner-wine" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <button class="grid-dots" aria-label="Menu"><span class="g"><i></i><i></i><i></i><i></i></span></button>
+      <div class="top-actions">
+        <a class="btn-ar-top" href="ar.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+          Mode AR
+        </a>
+        <button class="avatar" aria-label="Profil">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3.2-5.4 7-5.4s7 1.8 7 5.4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <h1 class="title"><span class="l1">Mon</span> <span class="ital">jardin</span> <span class="coral">connecté</span></h1>
+
+    <nav class="chips" aria-label="Filtrer">
+      <div class="chip active">Tout</div>
+      <div class="chip">Garrigue</div>
+      <div class="chip">Rosée</div>
+      <div class="chip">Ciste</div>
+    </nav>
+
+    <div class="layout">
+      <!-- Indicateurs clés -->
+      <section id="kpis" class="kpis" aria-label="Indicateurs clés"></section>
+
+      <!-- Carte vedette -->
+      <article class="feature">
+        <img class="flower" src="img/hero_flower.png" alt="">
+        <div class="f-text">
+          <h3>Nos<br>cistes</h3>
+          <p><span id="zone">Zone du jardin</span></p>
+        </div>
+        <a class="f-arrow" href="ar.html" aria-label="Voir en réalité augmentée">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </article>
+
+      <!-- Graphique 24 h -->
+      <section class="card chart-card">
+        <div class="card-tete">
+          <h2>Évolution sur 24&nbsp;h</h2>
+          <div class="toggle" id="toggle">
+            <button class="t actif" data-metric="soil_moisture">Humidité</button>
+            <button class="t" data-metric="soil_temperature">Température</button>
+          </div>
+        </div>
+        <div id="chart" class="chart-zone">Chargement…</div>
+        <div class="chart-axe"><span id="axe-debut"></span><span id="axe-fin"></span></div>
+      </section>
+
+      <!-- Plantes -->
+      <section class="plants-sec">
+        <h2 class="sec-title">Mes plantes</h2>
+        <div id="plants" class="plants"></div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Navigation">
+    <button class="active" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></button>
+    <button aria-label="Plantes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12C12 8.5 9.5 6 6 6c0 3.5 2.5 6 6 6z"/><path d="M12 11c0-3 2.2-5 5-5 0 3-2.2 5-5 5z"/></svg></button>
+    <a href="ar.html" aria-label="Réalité augmentée"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 012-2h2M20 8V6a2 2 0 00-2-2h-2M4 16v2a2 2 0 002 2h2M20 16v2a2 2 0 01-2 2h-2"/></svg></a>
+    <button aria-label="Statistiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-5M10.3 20V8M15.7 20v-8M21 20v-4M3 20h18"/></svg></button>
+  </nav>
+
+  <script src="commun.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
