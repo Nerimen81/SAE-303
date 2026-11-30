@@ -1,12 +1,12 @@
-// dashboard.js — le tableau de bord. Lit NOTRE tracker et affiche une carte par plant.
-// Dépend de commun.js (API, MON_TRACKER, lireApi, lirePlants, creerCarte).
+// Le tableau de bord : on lit notre tracker et on affiche une carte par plante.
+// Les fonctions lireApi, lirePlants et creerCarte viennent de commun.js.
 
 const titre = document.querySelector('#titre');
 const grille = document.querySelector('#plants');
 
 async function afficherTableauDeBord() {
   try {
-    // /ar/trackers/:slug donne le nom du tracker et la liste de ses plants.
+    // On demande notre tracker à l'API : il nous donne son nom et la liste de ses plantes.
     const tracker = await lireApi('/ar/trackers/' + MON_TRACKER);
     titre.textContent = tracker.name;
 
@@ -19,4 +19,4 @@ async function afficherTableauDeBord() {
 }
 
 afficherTableauDeBord();
-setInterval(afficherTableauDeBord, 60 * 1000); // les sondes n'envoient pas plus d'une mesure par minute
+setInterval(afficherTableauDeBord, 60 * 1000); // on recharge chaque minute, les sondes ne mesurent pas plus souvent
