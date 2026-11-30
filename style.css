@@ -1,0 +1,116 @@
+:root {
+  --vert: #2f6b3f;
+  --vert-clair: #e7f1ea;
+  --bleu: #1a66b0;
+  --texte: #1f2328;
+  --gris: #6b7280;
+  --fond: #f6f7f5;
+  --carte: #ffffff;
+  --ok: #2f8f4e;
+  --sec: #c97a1a;
+  --humide: #1a66b0;
+  --inconnu: #6b7280;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.4;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--vert);
+  color: #fff;
+}
+.topbar h1 { font-size: 1.25rem; }
+.btn-ar {
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .95rem;
+}
+
+main { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; }
+
+.etat { color: var(--gris); margin-bottom: 16px; }
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.carte {
+  background: var(--carte);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+.carte .nom { font-size: 1.1rem; font-weight: 700; }
+.carte .espece { color: var(--gris); font-size: .85rem; margin-bottom: 14px; }
+
+/* Le gros chiffre (humidité) */
+.hero {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.hero .chiffre { font-size: 2.6rem; font-weight: 800; color: var(--bleu); line-height: 1; }
+.hero .chiffre small { font-size: 1.2rem; font-weight: 600; }
+
+.badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .8rem;
+  color: #fff;
+  white-space: nowrap;
+}
+.badge.ok { background: var(--ok); }
+.badge.dry { background: var(--sec); }
+.badge.wet { background: var(--humide); }
+.badge.unknown { background: var(--inconnu); }
+
+.label-hum { color: var(--gris); font-size: .85rem; margin-bottom: 8px; }
+
+/* La barre min —●— max */
+.barre {
+  position: relative;
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  margin: 6px 0 4px;
+}
+.barre .zone {
+  position: absolute; top: 0; bottom: 0;
+  background: #bcd9c6; border-radius: 999px;
+}
+.barre .curseur {
+  position: absolute; top: -3px;
+  width: 4px; height: 16px;
+  background: #111; border-radius: 2px;
+  transform: translateX(-50%);
+}
+.bornes { display: flex; justify-content: space-between; font-size: .75rem; color: var(--gris); }
+
+/* Les autres mesures */
+.autres { list-style: none; margin-top: 14px; border-top: 1px solid #eee; padding-top: 12px; }
+.autres li { display: flex; justify-content: space-between; font-size: .9rem; padding: 3px 0; }
+.autres li span:last-child { font-weight: 600; }
+
+.erreur { color: #b42318; }
+
+footer { text-align: center; color: var(--gris); font-size: .8rem; padding: 20px; }
