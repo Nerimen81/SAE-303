@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jardin connecté — Tableau de bord (provisoire)</title>
+<title>Jardin connecté (page provisoire)</title>
 <style>
   :root{
     --bg:#edefec; --card:#fff; --line:#e0e2de;
-    --ink:#20302a; --muted:#78857d; --accent:#3f8a5a;
+    --ink:#20302a; --muted:#78857d; --accent:#3f8a5a; --ph:#e4e7e2;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   body{font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
   .page{max-width:1120px;margin:0 auto;padding:30px 28px 48px;}
 
-  .note{font-size:.82rem;color:var(--muted);background:#fff;border:1px dashed var(--line);
+  .note{font-size:.82rem;color:var(--muted);background:#fff;border:1px solid var(--line);
     border-radius:10px;padding:10px 14px;margin-bottom:22px;}
 
   .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap;}
@@ -21,47 +21,48 @@
   .top .sous{font-size:.9rem;color:var(--muted);margin-top:2px;}
   .btn{background:var(--ink);color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600;font-size:.9rem;}
 
+  .ph-val{display:block;width:56px;height:22px;border-radius:6px;background:var(--ph);}
+  .ph-val.sm{width:40px;height:14px;}
+
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px;}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;}
   .kpi .val{font-size:1.9rem;font-weight:800;letter-spacing:-1px;}
-  .kpi .val small{font-size:.9rem;font-weight:600;color:var(--muted);}
-  .kpi .lab{font-size:.82rem;color:var(--muted);margin-top:4px;}
+  .kpi .lab{font-size:.82rem;color:var(--muted);margin-top:10px;}
 
   .main{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px;}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;}
   .card h2{font-size:1.05rem;font-weight:700;margin-bottom:14px;}
-  .placeholder{height:210px;border:1px dashed var(--line);border-radius:12px;display:flex;
+  .placeholder{height:210px;border-radius:12px;background:var(--ph);display:flex;
     align-items:center;justify-content:center;color:var(--muted);font-size:.9rem;}
-  .etat-ligne{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:.95rem;}
-  .etat-ligne .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);}
-  .etat-ligne .lab{margin-left:auto;color:var(--muted);font-size:.85rem;}
+  .etat-ligne{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:.95rem;font-weight:600;}
+  .etat-ligne .ph-val{margin-left:auto;}
 
   .plants{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
   .plant{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:14px;}
-  .plant .ph{width:52px;height:52px;border-radius:13px;background:#e4e7e2;flex:none;}
+  .plant .photo{width:52px;height:52px;border-radius:13px;background:var(--ph);flex:none;}
   .plant .nom{font-weight:700;}
   .plant .esp{font-size:.8rem;color:var(--muted);}
   .plant .stats{margin-left:auto;display:flex;gap:8px;}
-  .plant .stat{background:#f1f3ef;border-radius:10px;padding:6px 10px;font-size:.85rem;font-weight:700;}
+  .plant .stat{background:#f1f3ef;border-radius:10px;padding:7px 11px;font-size:.78rem;font-weight:600;color:var(--muted);}
 </style>
 </head>
 <body>
   <div class="page">
-    <p class="note">Page provisoire — structure et libellés en place. Les mesures seront branchées sur l'API du jardin plus tard.</p>
+    <p class="note">Page provisoire : la structure et les libellés sont posés, les mesures seront branchées sur l'API du jardin plus tard.</p>
 
     <header class="top">
       <div>
         <h1>Jardin connecté</h1>
-        <p class="sous">Zone T05 · Sud-est</p>
+        <p class="sous">Zone T05, Sud-est</p>
       </div>
       <a class="btn" href="app.html">Mode AR</a>
     </header>
 
     <!-- Indicateurs clés -->
     <section class="kpis">
-      <div class="kpi"><div class="val">—<small> %</small></div><div class="lab">Humidité moyenne</div></div>
-      <div class="kpi"><div class="val">—<small> °C</small></div><div class="lab">Température</div></div>
-      <div class="kpi"><div class="val">—<small> mS/cm</small></div><div class="lab">Conductivité</div></div>
+      <div class="kpi"><span class="ph-val"></span><div class="lab">Humidité moyenne (%)</div></div>
+      <div class="kpi"><span class="ph-val"></span><div class="lab">Température (°C)</div></div>
+      <div class="kpi"><span class="ph-val"></span><div class="lab">Conductivité (mS/cm)</div></div>
       <div class="kpi"><div class="val">2</div><div class="lab">Plantes suivies</div></div>
     </section>
 
@@ -69,12 +70,12 @@
     <div class="main">
       <section class="card">
         <h2>Évolution sur 24 h</h2>
-        <div class="placeholder">Graphique à venir (données API)</div>
+        <div class="placeholder">Graphique à brancher plus tard</div>
       </section>
       <section class="card">
         <h2>État du sol</h2>
-        <div class="etat-ligne"><span class="dot"></span>Garrigue<span class="lab">—</span></div>
-        <div class="etat-ligne"><span class="dot"></span>Rosée<span class="lab">—</span></div>
+        <div class="etat-ligne">Garrigue <span class="ph-val sm"></span></div>
+        <div class="etat-ligne">Rosée <span class="ph-val sm"></span></div>
       </section>
     </div>
 
@@ -83,14 +84,14 @@
       <h2>Nos plantes</h2>
       <div class="plants">
         <div class="plant">
-          <div class="ph"></div>
-          <div><div class="nom">Garrigue</div><div class="esp">CIS-08 · Ciste de Crète</div></div>
-          <div class="stats"><span class="stat">— %</span><span class="stat">— °C</span></div>
+          <div class="photo"></div>
+          <div><div class="nom">Garrigue</div><div class="esp">CIS-08, Ciste de Crète</div></div>
+          <div class="stats"><span class="stat">Humidité</span><span class="stat">Température</span></div>
         </div>
         <div class="plant">
-          <div class="ph"></div>
-          <div><div class="nom">Rosée</div><div class="esp">CIS-09 · Ciste de Crète</div></div>
-          <div class="stats"><span class="stat">— %</span><span class="stat">— °C</span></div>
+          <div class="photo"></div>
+          <div><div class="nom">Rosée</div><div class="esp">CIS-09, Ciste de Crète</div></div>
+          <div class="stats"><span class="stat">Humidité</span><span class="stat">Température</span></div>
         </div>
       </div>
     </section>
