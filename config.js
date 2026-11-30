@@ -4,8 +4,7 @@ const CONFIG = {
   // L'API du jardin (ne pas changer)
   API: "https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api",
 
-  // 👉 Mettez ICI les codes des plantes de VOTRE tracker.
-  //    Trouvez-les en ouvrant : .../jardin-api/plants
-  //    (exemples réels : CIS-01, CIS-08, ALO-01, EUP-02 ...)
-  PLANTES: ["CIS-08", "CIS-01", "CIS-02"],
+  // 👉 Les plantes de VOTRE tracker : T05 · Sud-est (slug t05-sud-est)
+  //    CIS-08 = Garrigue · CIS-09 = Rosée
+  PLANTES: ["CIS-08", "CIS-09"],
 };
