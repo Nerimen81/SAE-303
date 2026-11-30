@@ -1,11 +1,15 @@
 // Ce fichier est chargé par les deux pages (dashboard et mode AR).
-// On met ici tout ce qui sert aux deux, pour éviter de l'écrire en double.
+// On met ici tout ce qui leur sert aux deux, pour éviter de l'écrire en double.
 
 // On adapte juste ces 3 lignes selon notre groupe.
 const API = 'https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api';
 const MON_TRACKER = 't05-sud-est'; // notre tracker : T05 Sud-est (plantes CIS-08 et CIS-09)
 const PACK = '';                   // le slug du pack du jardin, on l'aura lundi soir.
                                    // tant que c'est vide, le mode AR ne peut pas démarrer.
+
+// Une photo par plante (sinon une par défaut).
+const PHOTOS = { 'CIS-08': 'img/garrigue.jpg', 'CIS-09': 'img/rosee.jpg' };
+function photoDe(code) { return PHOTOS[code] || 'img/garrigue.jpg'; }
 
 // Va chercher les données d'une route de l'API et renvoie le contenu "data".
 async function lireApi(chemin) {
@@ -22,63 +26,38 @@ function lirePlants(plants) {
 
 // Met un nombre au format français (15.2 devient 15,2), ou un tiret s'il n'y a pas de mesure.
 function formateMesure(mesure) {
-  if (mesure.v === null || mesure.v === undefined) return '—';
+  if (!mesure || mesure.v === null || mesure.v === undefined) return '—';
   const nombre = mesure.v.toLocaleString('fr-FR');
   return mesure.unit ? nombre + ' ' + mesure.unit : nombre;
 }
 
-// Fabrique la carte d'une plante. On s'en sert pour le dashboard et pour le panneau AR.
+// Deux petites icônes pour les mesures (goutte bleue, température orange).
+const ICONE_GOUTTE = '<svg viewBox="0 0 24 24" fill="#5aa9e6"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>';
+const ICONE_TEMP = '<svg viewBox="0 0 24 24" fill="none" stroke="#e85a28" stroke-width="2.4"><path d="M12 3v10"/><circle cx="12" cy="17" r="3"/></svg>';
+
+// Une rangée "Mes plantes" : photo + nom + espèce + mesures (humidité et température).
 function creerCarte(plant) {
   const sol = plant.soil_status || {};
   const hum = plant.latest.find((m) => m.sensor === 'soil_moisture');
+  const temp = plant.latest.find((m) => m.sensor === 'soil_temperature');
+  const sp = plant.species || {};
+  const meta = (sp.common_name || '') +
+    (sp.scientific_name ? '<br><i>' + sp.scientific_name + '</i>' : '') +
+    (sp.cultivar ? " '" + sp.cultivar + "'" : '');
 
-  // On place le curseur de la jauge entre le min et le max de l'humidité idéale.
-  let pos = 50;
-  if (sol.moisture != null && sol.min != null && sol.max != null && sol.max > sol.min) {
-    pos = ((sol.moisture - sol.min) / (sol.max - sol.min)) * 100;
-    pos = Math.max(4, Math.min(96, pos));
-  }
-
-  // Toutes les mesures sauf l'humidité (qu'on affiche déjà en gros au-dessus).
-  const lignes = plant.latest
-    .filter((m) => m.sensor !== 'soil_moisture')
-    .map((m) => `<div class="ligne"><dt>${m.label}</dt><dd>${formateMesure(m)}</dd></div>`)
-    .join('');
-
-  const valeurHum = hum && hum.v !== null ? hum.v.toLocaleString('fr-FR') : '—';
-  const etatSol = sol.state || 'unknown';
-  const texteSol = sol.label ? 'Sol ' + sol.label : 'Sol inconnu';
-
-  const carte = document.createElement('article');
-  carte.className = 'carte';
-  carte.dataset.sol = etatSol; // on garde l'état du sol pour colorer la carte en CSS
-  carte.innerHTML = `
-    <header class="carte-tete">
-      <div>
-        <h2 class="nom">${plant.name}</h2>
-        <p class="espece">${plant.species?.common_name ?? ''}</p>
-      </div>
-      <span class="badge ${etatSol}">${texteSol}</span>
-    </header>
-
-    <div class="principale">
-      <span class="valeur">${valeurHum}<span class="unite">%</span></span>
-      <span class="intitule">Humidité du sol</span>
+  const li = document.createElement('div');
+  li.className = 'plant';
+  li.dataset.sol = sol.state || 'unknown';
+  li.innerHTML = `
+    <div class="thumb"><img src="${photoDe(plant.code)}" alt="${plant.name}" loading="lazy"></div>
+    <div class="p-info">
+      <div class="name">${plant.name}</div>
+      <div class="meta">${meta}</div>
     </div>
-
-    <div class="jauge">
-      <div class="jauge-piste">
-        <span class="jauge-zone"></span>
-        <span class="jauge-curseur" style="left:${pos}%"></span>
-      </div>
-      <div class="jauge-bornes">
-        <span>${sol.min ?? '?'} %</span>
-        <span>idéal</span>
-        <span>${sol.max ?? '?'} %</span>
-      </div>
+    <div class="p-stats">
+      <div class="stat">${ICONE_GOUTTE}${formateMesure(hum)}</div>
+      <div class="stat">${ICONE_TEMP}${formateMesure(temp)}</div>
     </div>
-
-    <dl class="details">${lignes}</dl>
   `;
-  return carte;
+  return li;
 }
