@@ -1,46 +1,57 @@
-// Le mode AR : on crée un repère par tracker, et on affiche les plantes du tracker visé.
+// ===================================================================
+// ar.js
+// Le mode réalité augmentée : la caméra reconnaît un tracker du jardin
+// et affiche les plantes de ce tracker par-dessus.
 // Les fonctions lireApi, lirePlants et creerCarte viennent de commun.js.
+// ===================================================================
 
+// On récupère les éléments de la page : la scène 3D, le message de statut, le panneau d'infos.
 const scene = document.querySelector('a-scene');
 const statut = document.querySelector('#statut');
 const panneau = document.querySelector('#panneau');
 
-// On attend que la scène A-Frame soit prête avant de lui ajouter des choses.
+// La scène A-Frame met un peu de temps à se charger.
+// Cette "promesse" nous dira quand elle est prête (pour ne rien faire trop tôt).
 const scenePrete = new Promise((ok) => {
-  if (scene.hasLoaded) ok();
-  else scene.addEventListener('loaded', ok, { once: true });
+  if (scene.hasLoaded) ok();                                  // déjà prête
+  else scene.addEventListener('loaded', ok, { once: true });  // sinon on attend l'événement "loaded"
 });
 
+// Démarre le mode AR.
 async function demarrerAR() {
-  // Tant que le pack du jardin n'existe pas (lundi soir), on ne peut pas démarrer.
+  // Tant que le pack n'est pas renseigné (dans commun.js), on ne peut pas démarrer.
   if (!PACK) {
     statut.textContent = 'Le pack du jardin arrive lundi soir : renseignez PACK dans commun.js.';
     return;
   }
 
-  // Le pack, c'est un seul fichier .mind avec tous les trackers, plus leur liste dans l'ordre.
+  // On demande le pack à l'API : il contient le fichier .mind et la liste des trackers.
   const pack = await lireApi('/ar/packs/' + PACK);
+  // On attend que la scène 3D soit prête avant de lui ajouter des choses.
   await scenePrete;
 
-  // Un repère par tracker du pack.
+  // Pour chaque tracker du pack, on crée un repère (une "ancre") dans la scène.
   for (const cible of pack.targets) {
     scene.append(creerAncre(cible));
   }
 
-  // On donne le .mind au moteur et on allume la caméra.
+  // On donne le fichier .mind au moteur MindAR, puis on allume la caméra.
   const systeme = scene.systems['mindar-image-system'];
   systeme.imageTargetSrc = pack.mind.file_url;
   systeme.start();
   statut.textContent = 'Visez un tracker du jardin';
 }
 
-// Crée le repère 3D posé sur un tracker (un bandeau avec son nom).
+// Crée le repère 3D posé sur un tracker : un bandeau avec le nom du tracker.
 function creerAncre(cible) {
-  const notre = cible.tracker.slug === MON_TRACKER; // est-ce notre tracker à nous ?
+  // Est-ce NOTRE tracker ? (pour le colorer différemment)
+  const notre = cible.tracker.slug === MON_TRACKER;
 
+  // L'ancre = l'objet qui se "colle" sur l'image n° target_index quand la caméra la voit.
   const ancre = document.createElement('a-entity');
   ancre.setAttribute('mindar-image-target', 'targetIndex: ' + cible.target_index);
 
+  // Un rectangle (bandeau) posé au-dessus du tracker.
   const bandeau = document.createElement('a-plane');
   bandeau.setAttribute('width', 1);
   bandeau.setAttribute('height', 0.25);
@@ -48,6 +59,7 @@ function creerAncre(cible) {
   bandeau.setAttribute('color', notre ? '#3f6b43' : '#552a28'); // vert pour le nôtre, sombre pour les autres
   bandeau.setAttribute('opacity', 0.9);
 
+  // Le texte (le nom) écrit sur le bandeau.
   const texte = document.createElement('a-text');
   texte.setAttribute('value', sansAccents(notre ? cible.tracker.name : cible.tracker.group));
   texte.setAttribute('align', 'center');
@@ -55,46 +67,58 @@ function creerAncre(cible) {
   texte.setAttribute('wrap-count', 30);
   texte.setAttribute('position', '0 0.65 0.01');
 
+  // On met le texte sur le bandeau, et le bandeau dans l'ancre.
   ancre.append(bandeau, texte);
-  ancre.addEventListener('targetFound', () => trackerTrouve(cible)); // la caméra voit le tracker
-  ancre.addEventListener('targetLost', () => trackerPerdu(cible));   // elle ne le voit plus
+  // Deux événements : quand la caméra trouve le tracker, et quand elle le perd.
+  ancre.addEventListener('targetFound', () => trackerTrouve(cible));
+  ancre.addEventListener('targetLost', () => trackerPerdu(cible));
   return ancre;
 }
 
-// Le texte 3D d'A-Frame ne gère que l'ASCII, alors on enlève les accents (sinon "Crète" devient "Crte").
+// Le texte 3D d'A-Frame ne gère que les caractères simples (ASCII).
+// Sans ça, "Crète" s'afficherait "Crte" : on enlève donc les accents pour le texte 3D.
 function sansAccents(texte) {
   return texte.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[–—]/g, '-');
 }
 
-let visible = null; // le tracker affiché en ce moment
+// Le tracker actuellement visé par la caméra (ou null si aucun).
+let visible = null;
 
+// Appelée quand la caméra RECONNAÎT un tracker.
 async function trackerTrouve(cible) {
   visible = cible;
-  statut.hidden = true;
+  statut.hidden = true; // on cache le message "Visez un tracker"
+
+  // On est devant notre tracker ou celui d'un autre groupe ?
   const notre = cible.tracker.slug === MON_TRACKER;
 
+  // On met un titre dans le panneau.
   const titre = document.createElement('h2');
   titre.className = 'panneau-titre';
   titre.textContent = notre ? 'Notre tracker' : cible.tracker.name + ' (' + cible.tracker.group + ')';
   panneau.replaceChildren(titre);
-  panneau.hidden = false;
+  panneau.hidden = false; // on montre le panneau
 
+  // On va chercher les plantes de ce tracker.
   const plants = await lirePlants(cible.plants);
-  // Le temps que l'API réponde, on a pu viser un autre tracker : on vérifie avant d'afficher.
+  // Le temps que l'API réponde, on a pu viser un autre tracker :
+  // on vérifie qu'on vise toujours le même avant d'afficher ses plantes.
   if (visible === cible) panneau.append(...plants.map(creerCarte));
 }
 
+// Appelée quand la caméra PERD le tracker.
 function trackerPerdu(cible) {
-  if (visible !== cible) return;
+  if (visible !== cible) return; // ce n'était pas celui affiché : on ignore.
   visible = null;
-  panneau.hidden = true;
-  statut.hidden = false;
+  panneau.hidden = true;  // on cache le panneau
+  statut.hidden = false;  // et on remontre le message
 }
 
-// Si la caméra ne s'ouvre pas, on explique pourquoi au lieu de laisser un écran noir.
+// Si la caméra n'arrive pas à s'ouvrir, on explique pourquoi (au lieu d'un écran noir).
 scene.addEventListener('arError', () => {
   statut.hidden = false;
   statut.textContent = 'Caméra inaccessible : autorisez-la et vérifiez que la page est en HTTPS.';
 });
 
+// On lance le mode AR.
 demarrerAR();
