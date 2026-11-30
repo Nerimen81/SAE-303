@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jardin connecté — Wireframe accueil</title>
+<style>
+  :root{
+    --box:#e4e4e4; --box-2:#d2d2d2; --line:#cfcfcf;
+    --txt:#3a3a3a; --txt-soft:#a3a3a3; --bord:#bdbdbd;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:Arial,Helvetica,sans-serif;background:#efefef;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;padding:28px 16px;color:var(--txt);}
+  .label{width:100%;max-width:360px;color:#8aa0c8;font-size:1.1rem;font-weight:700;margin-bottom:8px;}
+
+  .wf{width:100%;max-width:360px;background:#fff;border:2px solid #4f9cf0;border-radius:18px;
+    padding:20px 18px 14px;position:relative;min-height:620px;}
+
+  /* barre du haut */
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;}
+  .top .pill{width:46px;height:26px;border-radius:999px;background:var(--box);}
+  .top .circ{width:30px;height:30px;border-radius:50%;background:var(--box);}
+
+  /* titre */
+  .h{height:14px;border-radius:3px;background:var(--box-2);}
+  .titre{width:62%;height:15px;background:#9a9a9a;border-radius:3px;margin-bottom:16px;
+    font-size:0;}
+  .titre.t2{margin:28px 0 16px;}
+
+  /* onglets */
+  .chips{display:flex;gap:9px;margin-bottom:22px;}
+  .chip{flex:1;height:30px;border:1px solid var(--bord);border-radius:999px;
+    display:flex;align-items:center;justify-content:center;}
+  .chip span{width:60%;height:7px;background:var(--box-2);border-radius:3px;}
+
+  /* grande zone (carte vedette) */
+  .hero{height:170px;background:var(--box);border-radius:12px;margin-bottom:14px;}
+  .dots{display:flex;gap:7px;justify-content:center;margin-bottom:30px;}
+  .dots i{width:18px;height:4px;border-radius:3px;background:var(--box-2);}
+  .dots i.lite{background:var(--box);width:14px;}
+
+  /* liste */
+  .row{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;margin-bottom:12px;}
+  .row .av{width:38px;height:38px;border-radius:50%;background:var(--box);flex:none;}
+  .row .lines{flex:1;}
+  .row .l1{width:72%;height:9px;background:#8f8f8f;border-radius:3px;margin-bottom:7px;}
+  .row .l2{width:52%;height:7px;background:var(--box-2);border-radius:3px;}
+
+  /* nav bas */
+  .nav{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;
+    width:84%;height:44px;border:1px solid var(--bord);border-radius:999px;
+    display:flex;align-items:center;justify-content:space-around;padding:0 14px;}
+  .nav span{width:34px;height:7px;background:var(--box-2);border-radius:3px;}
+
+  .note{max-width:360px;width:100%;margin-top:14px;color:#8a8a8a;font-size:.8rem;line-height:1.5;}
+</style>
+</head>
+<body>
+  <div class="label">Accueil</div>
+
+  <div class="wf">
+    <div class="top">
+      <div class="pill"></div>
+      <div class="circ"></div>
+    </div>
+
+    <div class="titre" aria-label="Titre">Lorem ipsum dolor sit amet</div>
+
+    <div class="chips">
+      <div class="chip"><span></span></div>
+      <div class="chip"><span></span></div>
+      <div class="chip"><span></span></div>
+      <div class="chip"><span></span></div>
+    </div>
+
+    <div class="hero"></div>
+    <div class="dots"><i></i><i class="lite"></i><i></i></div>
+
+    <div class="titre t2">Lorem ipsum dolor sit amet</div>
+
+    <div class="row">
+      <div class="av"></div>
+      <div class="lines"><div class="l1"></div><div class="l2"></div></div>
+    </div>
+    <div class="row">
+      <div class="av"></div>
+      <div class="lines"><div class="l1"></div><div class="l2"></div></div>
+    </div>
+
+    <div class="nav"><span></span><span></span><span></span><span></span></div>
+  </div>
+
+  <p class="note">Wireframe — structure de la page d'accueil (zones : en-tête, titre, filtres,
+  carte vedette, liste des plantes, navigation). Le design final viendra ensuite.</p>
+</body>
+</html>
