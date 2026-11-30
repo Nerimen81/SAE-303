@@ -1,59 +1,32 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jardin connecté — Mode AR</title>
-  <!-- A-Frame + MindAR (pour C). Adaptez la version de MindAR à celle du pack (ex. 1.2.5). -->
-  <script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <style>
-    body { margin: 0; }
-    a.retour {
-      position: fixed; top: 12px; left: 12px; z-index: 10;
-      background: rgba(0,0,0,.6); color: #fff; text-decoration: none;
-      padding: 8px 14px; border-radius: 999px; font-family: system-ui;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mode AR — Jardin connecté</title>
+  <!-- Versions figées : MindAR 1.2.5 est validé avec A-Frame 1.5.0. Ne montez pas A-Frame. -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <!-- MindAR 1.2.5 DU JARDIN, servi par l'API : il garde le tracker le mieux reconnu, pas le premier qui passe.
+       ⚠️ Ne pas remplacer par le MindAR de jsDelivr. -->
+  <script src="https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api/assets/mindar/mindar-image-aframe-jardin-v1.js"></script>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="mode-ar">
+  <div id="ar">
+    <a-scene
+      mindar-image="autoStart: false; uiScanning: no; maxTrack: 1"
+      embedded color-space="sRGB" renderer="colorManagement: true"
+      vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+      <!-- Les ancres (une par tracker du pack) sont créées par ar.js. -->
+    </a-scene>
+  </div>
+
   <a class="retour" href="index.html">← Tableau de bord</a>
+  <p id="statut">Chargement…</p>
+  <aside id="panneau" hidden></aside>
 
-  <!-- targets.mind : le fichier compilé par MindAR (ou mind.file_url du pack API) -->
-  <a-scene mindar-image="imageTargetSrc: ./targets.mind;"
-           color-space="sRGB" embedded
-           renderer="colorManagement: true, physicallyCorrectLights"
-           vr-mode-ui="enabled: false"
-           device-orientation-permission-ui="enabled: false">
-
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
-    <!-- targetIndex: 0 = le 1er tracker du pack. Un bloc par tracker. -->
-    <a-entity id="cible0" mindar-image-target="targetIndex: 0">
-      <a-text id="mesure0" value="Vise le tracker…"
-              align="center" color="#000000"
-              position="0 0 0" width="1.4"></a-text>
-    </a-entity>
-  </a-scene>
-
-  <script src="config.js"></script>
-  <script>
-    // Quand la caméra reconnaît le tracker, on va chercher la mesure et on l'affiche.
-    const cible = document.querySelector("#cible0");
-    const texte = document.querySelector("#mesure0");
-    const CODE = CONFIG.PLANTES[0]; // à relier au bon target_index via /ar/packs/{slug}
-
-    cible.addEventListener("targetFound", async () => {
-      try {
-        const res = await fetch(`${CONFIG.API}/plants/${CODE}`);
-        const { data } = await res.json();
-        const hum = data.latest.find(m => m.sensor === "soil_moisture");
-        const v = (hum && hum.v !== null) ? `${hum.v} %` : "—";
-        texte.setAttribute("value", `${data.name}\nHumidité : ${v}\nSol ${data.soil_status?.label ?? "?"}`);
-      } catch (e) {
-        texte.setAttribute("value", "Erreur de données");
-      }
-    });
-  </script>
+  <script src="commun.js"></script>
+  <script src="ar.js"></script>
 </body>
 </html>

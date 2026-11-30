@@ -1,17 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Nunito+Sans:wght@400;600;700&display=swap');
 
 :root {
-  --blush:      #f4ddd3;   /* fond rosé poudré */
+  --blush:      #f4ddd3;
   --blush-fonce:#ecccbf;
-  --creme:      #fbeee8;   /* cartes */
-  --bordeaux:   #552a28;   /* brun-bordeaux foncé */
+  --creme:      #fbeee8;
+  --bordeaux:   #552a28;
   --bordeaux-2: #6d3a35;
-  --vert:       #3f6b43;   /* vert feuille */
+  --vert:       #3f6b43;
   --vert-clair: #8aa98c;
   --vert-pastel:#cdd8c4;
-  --terre:      #b5713f;   /* terracotta */
+  --terre:      #b5713f;
+  --bleu:       #5a7f92;
   --texte:      #4a2b28;
-  --doux:       #8a6a63;   /* texte secondaire */
+  --doux:       #8a6a63;
   --radius:     22px;
 }
 
@@ -27,8 +28,8 @@ body {
 }
 
 /* feuilles en filigrane */
-body::before,
-body::after {
+body.dashboard::before,
+body.dashboard::after {
   content: "";
   position: fixed;
   width: 420px; height: 420px;
@@ -38,196 +39,147 @@ body::after {
   pointer-events: none;
   z-index: 0;
 }
-body::before { top: -120px; right: -90px; transform: rotate(18deg); }
-body::after  { bottom: -140px; left: -110px; transform: rotate(-150deg); }
+body.dashboard::before { top: -120px; right: -90px; transform: rotate(18deg); }
+body.dashboard::after  { bottom: -140px; left: -110px; transform: rotate(-150deg); }
 
-/* en-tête */
+/* ---------- Tableau de bord ---------- */
 .topbar {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 940px;
-  margin: 0 auto;
-  padding: 34px 24px 10px;
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 940px; margin: 0 auto; padding: 30px 24px 6px;
 }
-.marque {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.marque h1 {
+.marque .logo {
   font-family: 'Fraunces', serif;
-  font-weight: 600;
-  font-size: 1.9rem;
-  color: var(--vert);
-  letter-spacing: .5px;
+  font-weight: 600; font-size: 1.4rem;
+  color: var(--vert); letter-spacing: .5px;
 }
-.marque .sous { font-size: .85rem; color: var(--doux); font-style: italic; }
-
 .btn-ar {
-  background: var(--bordeaux);
-  color: var(--creme);
-  text-decoration: none;
-  padding: 11px 20px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: .9rem;
-  transition: background .2s;
+  background: var(--bordeaux); color: var(--creme);
+  text-decoration: none; padding: 11px 20px; border-radius: 999px;
+  font-weight: 700; font-size: .9rem; transition: background .2s;
 }
 .btn-ar:hover { background: var(--bordeaux-2); }
 
-main {
-  position: relative;
-  z-index: 1;
-  max-width: 940px;
-  margin: 0 auto;
-  padding: 10px 24px 48px;
+main { position: relative; z-index: 1; max-width: 940px; margin: 0 auto; padding: 6px 24px 48px; }
+
+.titre-page {
+  font-family: 'Fraunces', serif;
+  font-weight: 600; font-size: clamp(1.8rem, 5vw, 2.6rem);
+  color: var(--bordeaux); margin: 10px 0 24px;
 }
 
-.etat {
-  color: var(--doux);
-  font-size: .92rem;
-  margin: 6px 0 22px;
-}
-.etat.erreur { color: #9c3b2e; }
+.erreur { color: #9c3b2e; }
 
 .grille {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 22px;
+  display: grid; gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 }
 
-/* carte plante */
 .carte {
   background: var(--creme);
   border-radius: var(--radius);
-  padding: 26px 26px 22px;
+  border-left: 7px solid var(--vert-clair);
+  padding: 24px 26px 20px;
   box-shadow: 0 10px 30px rgba(85, 42, 40, .10);
 }
+.carte[data-sol="ok"]  { border-left-color: var(--vert); }
+.carte[data-sol="dry"] { border-left-color: var(--terre); }
+.carte[data-sol="wet"] { border-left-color: var(--bleu); }
 
 .carte-tete {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 20px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 14px; margin-bottom: 18px;
 }
 .carte-tete .nom {
-  font-family: 'Fraunces', serif;
-  font-weight: 600;
-  font-size: 1.55rem;
-  line-height: 1.1;
-  color: var(--bordeaux);
+  font-family: 'Fraunces', serif; font-weight: 600;
+  font-size: 1.5rem; line-height: 1.1; color: var(--bordeaux);
 }
 .carte-tete .espece {
-  font-size: .82rem;
-  color: var(--vert);
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  margin-top: 4px;
+  font-size: .8rem; color: var(--vert);
+  text-transform: uppercase; letter-spacing: 1.2px; margin-top: 4px;
 }
 
 .badge {
-  flex-shrink: 0;
-  padding: 7px 15px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: .78rem;
-  color: var(--creme);
-  background: var(--vert);
-  white-space: nowrap;
+  flex-shrink: 0; padding: 7px 15px; border-radius: 999px;
+  font-weight: 700; font-size: .78rem; color: var(--creme);
+  background: var(--vert-clair); white-space: nowrap;
 }
+.badge.ok  { background: var(--vert); }
 .badge.dry { background: var(--terre); }
-.badge.wet { background: #5a7f92; }
-.badge.unknown { background: var(--vert-clair); }
+.badge.wet { background: var(--bleu); }
 
-/* mesure principale */
-.principale {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 2px;
-}
+.principale { display: flex; align-items: baseline; gap: 12px; }
 .principale .valeur {
-  font-family: 'Fraunces', serif;
-  font-size: 3.2rem;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--vert);
+  font-family: 'Fraunces', serif; font-size: 3.1rem; font-weight: 600;
+  line-height: 1; color: var(--vert);
 }
 .principale .valeur .unite { font-size: 1.4rem; margin-left: 2px; }
 .principale .intitule { font-size: .95rem; color: var(--doux); }
 
-/* jauge */
 .jauge { margin: 18px 0 4px; }
-.jauge-piste {
-  position: relative;
-  height: 8px;
-  background: var(--blush-fonce);
-  border-radius: 999px;
-}
-.jauge-zone {
-  position: absolute; top: 0; bottom: 0; left: 8%; right: 8%;
-  background: var(--vert-pastel);
-  border-radius: 999px;
-}
+.jauge-piste { position: relative; height: 8px; background: var(--blush-fonce); border-radius: 999px; }
+.jauge-zone { position: absolute; top: 0; bottom: 0; left: 8%; right: 8%; background: var(--vert-pastel); border-radius: 999px; }
 .jauge-curseur {
-  position: absolute; top: 50%;
-  width: 16px; height: 16px;
-  background: var(--bordeaux);
-  border: 3px solid var(--creme);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 2px 6px rgba(85,42,40,.3);
+  position: absolute; top: 50%; width: 16px; height: 16px;
+  background: var(--bordeaux); border: 3px solid var(--creme); border-radius: 50%;
+  transform: translate(-50%, -50%); box-shadow: 0 2px 6px rgba(85,42,40,.3);
 }
-.jauge-bornes {
-  display: flex;
-  justify-content: space-between;
-  font-size: .72rem;
-  color: var(--doux);
-  margin-top: 8px;
-}
+.jauge-bornes { display: flex; justify-content: space-between; font-size: .72rem; color: var(--doux); margin-top: 8px; }
 
-/* détails */
-.details {
-  margin-top: 20px;
-  border-top: 1px solid var(--blush-fonce);
-  padding-top: 8px;
-}
+.details { margin-top: 18px; border-top: 1px solid var(--blush-fonce); padding-top: 6px; }
 .details .ligne {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(181,113,63,.12);
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 9px 0; border-bottom: 1px solid rgba(181,113,63,.12);
 }
 .details .ligne:last-child { border-bottom: none; }
 .details dt { font-size: .9rem; color: var(--doux); }
-.details dd {
-  font-family: 'Fraunces', serif;
-  font-size: 1.05rem;
-  color: var(--texte);
-}
-
-.lieu {
-  margin-top: 16px;
-  font-size: .78rem;
-  color: var(--vert-clair);
-  letter-spacing: .5px;
-}
+.details dd { font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--texte); }
 
 footer {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  color: var(--doux);
-  font-size: .8rem;
-  padding: 10px 24px 40px;
+  position: relative; z-index: 1; text-align: center;
+  color: var(--doux); font-size: .8rem; padding: 10px 24px 40px;
 }
 
 @media (max-width: 520px) {
-  .marque h1 { font-size: 1.5rem; }
-  .marque .sous { display: none; }
+  .marque .logo { font-size: 1.2rem; }
 }
+
+/* ---------- Mode AR ---------- */
+/* MindAR injecte le flux caméra dans le parent de la scène (z-index -2) :
+   #ar doit créer son propre contexte d'empilement, sinon la vidéo passe derrière. */
+#ar { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
+#ar a-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.retour, #statut {
+  position: fixed; z-index: 5; padding: 9px 16px; border-radius: 999px;
+  background: rgba(85, 42, 40, .82); color: var(--creme);
+  text-decoration: none; font-weight: 600; font-size: .9rem;
+}
+.retour { top: 14px; left: 14px; }
+#statut { bottom: 24px; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; }
+#statut[hidden] { display: none; }
+
+#panneau {
+  position: fixed; z-index: 5; left: 12px; right: 12px; bottom: 12px;
+  max-height: 48vh; overflow: auto;
+  padding: 16px 18px; border-radius: 20px;
+  background: rgba(45, 23, 22, .88); color: var(--creme);
+  backdrop-filter: blur(4px);
+}
+#panneau[hidden] { display: none; }
+#panneau .panneau-titre { font-family: 'Fraunces', serif; margin-bottom: 8px; }
+
+/* Les cartes réutilisées dans le panneau AR : fond transparent, texte clair */
+#panneau .carte {
+  background: transparent; box-shadow: none; border-left: 4px solid var(--vert-clair);
+  border-radius: 0; padding: 10px 0 10px 14px; margin-top: 10px;
+}
+#panneau .carte .nom,
+#panneau .carte .principale .valeur { color: #fff; }
+#panneau .carte .espece { color: var(--vert-pastel); }
+#panneau .carte .details dd { color: var(--creme); }
+#panneau .carte .details dt,
+#panneau .carte .principale .intitule,
+#panneau .carte .jauge-bornes { color: #d8c4bd; }
+#panneau .carte .details { border-top-color: rgba(255,255,255,.18); }
+#panneau .carte .details .ligne { border-bottom-color: rgba(255,255,255,.1); }

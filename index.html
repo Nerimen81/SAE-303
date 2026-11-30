@@ -1,30 +1,27 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jardin connecté — Tableau de bord</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notre coin du jardin</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="dashboard">
   <header class="topbar">
-    <div class="marque">
-      <h1>Jardin connecté</h1>
-      <span class="sous">les mesures, au pied des plantes</span>
-    </div>
+    <div class="marque"><span class="logo">Jardin connecté</span></div>
     <a class="btn-ar" href="ar.html">Mode AR</a>
   </header>
 
   <main>
-    <p id="etat" class="etat">Chargement des mesures…</p>
-    <section id="plantes" class="grille"></section>
+    <h1 id="titre" class="titre-page">Chargement…</h1>
+    <section id="plants" class="grille"></section>
   </main>
 
   <footer>
-    <p>SAÉ 3.03 — Jardin de l'IUT de Béziers - Tracker T05 · Sud-est</p>
+    <p>SAÉ 3.03 — Jardin de l'IUT de Béziers</p>
   </footer>
 
-  <script src="config.js"></script>
+  <script src="commun.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>
