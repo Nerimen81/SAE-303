@@ -26,46 +26,7 @@
   <p id="statut">Chargement…</p>
   <aside id="panneau" hidden></aside>
 
-<<<<<<< HEAD
   <script src="commun.js"></script>
   <script src="ar.js"></script>
-=======
-  <!-- targets.mind : le fichier compilé par MindAR (ou mind.file_url du ppack API) -->
-  <a-scene mindar-image="imageTargetSrc: ./targets.mind;"
-           color-space="sRGB" embedded
-           renderer="colorManagement: true, physicallyCorrectLights"
-           vr-mode-ui="enabled: false"
-           device-orientation-permission-ui="enabled: false">
-
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
-    <!-- targetIndex: 0 = le 1er tracker du pack. Un bloc par tracker. -->
-    <a-entity id="cible0" mindar-image-target="targetIndex: 0">
-      <a-text id="mesure0" value="Vise le tracker…"
-              align="center" color="#000000"
-              position="0 0 0" width="1.4"></a-text>
-    </a-entity>
-  </a-scene>
-
-  <script src="config.js"></script>
-  <script>
-    // Quand la caméra reconnaît le tracker, on va chercher la mesure et on l'affiche.
-    const cible = document.querySelector("#cible0");
-    const texte = document.querySelector("#mesure0");
-    const CODE = CONFIG.PLANTES[0]; // à relier au bon target_index via /ar/packs/{slug}
-
-    cible.addEventListener("targetFound", async () => {
-      try {
-        const res = await fetch(`${CONFIG.API}/plants/${CODE}`);
-        const { data } = await res.json();
-        const hum = data.latest.find(m => m.sensor === "soil_moisture");
-        const v = (hum && hum.v !== null) ? `${hum.v} %` : "—";
-        texte.setAttribute("value", `${data.name}\nHumidité : ${v}\nSol ${data.soil_status?.label ?? "?"}`);
-      } catch (e) {
-        texte.setAttribute("value", "Erreur de données");
-      }
-    });
-  </script>
->>>>>>> 963cfeb4a66b48a1f194a5c9b5c14e6ebc926f1c
 </body>
 </html>
