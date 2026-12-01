@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon jardin connecté</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kalnia:wght@500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap');
+:root{
+  --coral:#e85a28; --coral-2:#f67c43; --cream:#f6e9e6; --soft:#d3aab3;
+  --card:rgba(255,255,255,.07); --card-br:rgba(255,255,255,.12);
+  --blur:blur(14px) saturate(1.2);
+  --ok:#8cc06a; --dry:#e85a28; --wet:#59b0d0; --radius:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',system-ui,sans-serif;color:var(--cream);min-height:100vh;padding-bottom:96px;
+  background:url(img/fond.png) center/cover fixed, linear-gradient(170deg,#5c2033,#2c0f1c);}
+.card{background:var(--card);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border:1px solid var(--card-br);border-radius:var(--radius);padding:18px;
+  box-shadow:0 14px 30px -16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);}
+.h{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.h .i{width:24px;height:24px;color:var(--coral);display:grid;place-items:center;}
+.h .i svg{width:18px;height:18px;}
+.muted{color:var(--soft);} .coral{color:var(--coral);}
+.pill{padding:6px 14px;border-radius:999px;font-size:.78rem;font-weight:700;}
+.pill-coral{background:var(--coral);color:#fff;}
+.pill-glass{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:var(--cream);}
+svg{display:block;}
+.wrap{max-width:430px;margin:0 auto;padding:18px 16px;}
+.grid{display:grid;gap:14px;}
+
+/* en-tête */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.top .ttl{font-family:'Kalnia',serif;font-weight:700;font-size:1.9rem;line-height:1;}
+.top .sub{color:var(--soft);font-size:.8rem;margin-top:3px;}
+.top .mini-m{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;}
+.voir{color:var(--coral);font-size:.8rem;font-weight:600;}
+
+/* hero Nos cistes */
+.hero{position:relative;overflow:hidden;border-radius:var(--radius);padding:22px;min-height:150px;
+  background:linear-gradient(120deg,#7a2238,#4a1626);}
+.hero .deco{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;}
+.hero h2{font-family:'Kalnia',serif;font-weight:700;font-size:2rem;line-height:.98;position:relative;}
+.hero p{color:#e9c3b0;font-size:.82rem;margin-top:12px;position:relative;}
+.hero .go{position:absolute;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--coral);
+  color:#fff;display:grid;place-items:center;text-decoration:none;}
+.hero .go svg{width:19px;height:19px;}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px;}
+.dots i{width:16px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);}
+.dots i.on{width:22px;background:var(--coral);}
+
+/* actions */
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.actions .a{background:var(--card);border:1px solid var(--card-br);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer;color:var(--cream);}
+.actions .a.on{background:var(--coral);border-color:transparent;}
+.actions .a svg{width:22px;height:22px;margin-bottom:6px;}
+.actions .a span{font-size:.8rem;font-weight:600;}
+
+/* conseil */
+.conseil{display:flex;gap:12px;align-items:center;}
+.conseil .m{width:40px;height:40px;border-radius:12px;background:rgba(232,90,40,.18);flex:none;display:grid;place-items:center;}
+.conseil .m svg{width:24px;height:24px;}
+.conseil .txt{font-size:.85rem;color:var(--cream);line-height:1.4;}
+.conseil .txt b{color:var(--coral);}
+
+/* humidité */
+.hum-top{display:flex;align-items:baseline;justify-content:space-between;}
+.hum-big{font-family:'Kalnia',serif;font-weight:700;font-size:2.8rem;line-height:1;}
+.hum-big small{font-size:1.2rem;}
+.hum-temp{font-weight:600;font-size:1.1rem;}
+.hum-sub{color:var(--soft);font-size:.8rem;margin:8px 0 2px;}
+.mini-chart{height:70px;margin-top:8px;}
+.mini-chart svg{width:100%;height:100%;}
+.mini-lbl{color:var(--soft);font-size:.72rem;margin-top:4px;}
+
+/* mascotte */
+.masc{display:flex;gap:14px;align-items:center;}
+.masc .ill{flex:none;}
+.masc .bubble{background:var(--cream);color:#3a1020;border-radius:14px;padding:10px 13px;}
+.masc .bubble b{font-family:'Kalnia',serif;display:block;margin-bottom:3px;}
+.masc .bubble span{font-size:.82rem;color:#6b4a52;}
+
+/* grand graphique */
+.chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.toggle{display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px;}
+.toggle b{font-size:.76rem;font-weight:600;color:var(--soft);padding:5px 12px;border-radius:999px;cursor:pointer;}
+.toggle b.on{background:var(--coral);color:#fff;}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.stats3 .s{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;}
+.stats3 .s .v{font-weight:800;font-size:1.05rem;}
+.stats3 .s .l{color:var(--soft);font-size:.68rem;margin-top:2px;}
+.big-chart{height:150px;}
+.big-chart svg{width:100%;height:100%;}
+.axis{display:flex;justify-content:space-between;color:var(--soft);font-size:.7rem;margin-top:6px;}
+
+/* état du sol (jauge) */
+.gauge{position:relative;height:12px;border-radius:999px;margin:14px 0 6px;
+  background:linear-gradient(90deg,var(--dry),var(--ok) 45% 60%,var(--wet));}
+.gauge .mk{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #2c0f1c;transform:translate(-50%,-50%);}
+.gauge-lbl{display:flex;justify-content:space-between;color:var(--soft);font-size:.72rem;}
+.gauge-lbl .mid{color:var(--cream);font-weight:600;}
+
+/* plantes */
+.plant{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid var(--card-br);
+  border-radius:14px;padding:11px;margin-top:10px;}
+.plant .ph{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;background:rgba(255,255,255,.08);}
+.plant .pi{flex:1;min-width:0;}
+.plant .pn{font-weight:700;}
+.plant .pm{color:var(--soft);font-size:.78rem;}
+.plant .pv{display:flex;gap:6px;}
+.plant .st{background:rgba(255,255,255,.08);border-radius:9px;padding:5px 8px;font-size:.75rem;font-weight:600;white-space:nowrap;}
+.ajouter{margin-top:10px;border:1px dashed rgba(255,255,255,.2);border-radius:14px;padding:11px;text-align:center;color:var(--soft);font-size:.85rem;}
+
+/* mes actions */
+.chk{display:flex;align-items:center;gap:11px;padding:8px 0;font-size:.9rem;cursor:pointer;}
+.chk .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--coral);flex:none;display:grid;place-items:center;}
+.chk.done .ck{background:var(--coral);}
+.chk .ck svg{display:none;width:11px;color:#fff;}
+.chk.done .ck svg{display:block;}
+.chk.done span{text-decoration:line-through;color:var(--soft);}
+
+/* lien mascotte */
+.lien-bar{display:flex;gap:6px;margin-top:10px;}
+.lien-bar i{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.12);}
+.lien-bar i.on{background:var(--coral);}
+
+/* capteur */
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:.88rem;}
+.kv:last-child{border:none;}
+.kv .k{color:var(--soft);}
+
+/* mode AR */
+.ar-banner{position:relative;overflow:hidden;border-radius:var(--radius);min-height:120px;display:flex;align-items:flex-end;
+  background:linear-gradient(0deg,rgba(20,8,14,.85),rgba(20,8,14,.2)),url(img/garrigue.jpg) center/cover;padding:16px;text-decoration:none;color:#fff;}
+.ar-banner .t{font-weight:800;font-size:1.1rem;}
+.ar-banner .s{color:#e9c3b0;font-size:.78rem;}
+.ar-banner .go{position:absolute;right:16px;bottom:16px;width:38px;height:38px;border-radius:50%;background:#fff;color:#3a1020;display:grid;place-items:center;}
+.ar-banner .go svg{width:17px;height:17px;}
+
+/* nav bas (mobile) */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:10;display:flex;gap:4px;padding:7px;border-radius:999px;
+  background:rgba(40,15,24,.82);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 14px 30px rgba(0,0,0,.4);}
+.nav a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#e7c9cf;text-decoration:none;}
+.nav a.on{background:var(--coral);color:#fff;}
+.nav a svg{width:22px;height:22px;}
+
+/* sidebar (desktop seulement) */
+.side{display:none;}
+
+/* ================= DESKTOP ================= */
+@media (min-width:1000px){
+  body{padding-bottom:30px;display:grid;grid-template-columns:78px 1fr;}
+  .nav{display:none;}
+  .side{display:flex;flex-direction:column;align-items:center;gap:16px;padding:22px 0;position:sticky;top:0;height:100vh;
+    background:rgba(30,12,20,.4);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-right:1px solid rgba(255,255,255,.08);}
+  .side a{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#e7c9cf;text-decoration:none;background:rgba(255,255,255,.06);}
+  .side a.on{background:var(--coral);color:#fff;}
+  .side a svg{width:21px;height:21px;}
+  .side .sp{flex:1;}
+  .wrap{max-width:1180px;padding:26px 30px;}
+  .grid{grid-template-columns:repeat(12,1fr);grid-auto-flow:dense;align-items:start;}
+  .top{grid-column:1/-1;}
+  .g-hero{grid-column:span 4;} .g-hum{grid-column:span 5;} .g-masc{grid-column:span 3;}
+  .g-actions{grid-column:span 4;} .g-conseil{grid-column:span 4;} .g-etat{grid-column:span 4;}
+  .g-chart{grid-column:span 8;} .g-plantes{grid-column:span 4;}
+  .g-mesact{grid-column:span 4;} .g-lien{grid-column:span 4;} .g-capteur{grid-column:span 4;}
+  .g-ar{grid-column:span 8;}
+  .top .ttl{font-size:2.1rem;}
+}
+</style>
+</head>
+<body>
+  <!-- Sidebar (desktop) -->
+  <aside class="side">
+    <a href="#" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21c-4-1-7-5-7-10 5 0 9 2 10 7"/><path d="M11 21c0-6 3-11 9-13-1 7-4 12-9 13z"/></svg></a>
+    <a href="ar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9M12 19V5M19 19v-7"/></svg></a>
+    <div class="sp"></div>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></a>
+  </aside>
+
+  <div class="wrap">
+    <div class="grid">
+      <!-- en-tête -->
+      <header class="top">
+        <div>
+          <div class="ttl">Mon jardin</div>
+          <div class="sub"><span id="zone2">Chargement…</span></div>
+        </div>
+        <a class="mini-m" href="ar.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f6e9e6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21c-4-1-7-5-7-10 5 0 9 2 10 7"/><path d="M11 21c0-6 3-11 9-13-1 7-4 12-9 13z"/></svg></a>
+      </header>
+
+      <!-- hero -->
+      <div class="g-hero">
+        <div class="hero">
+          <img class="deco" src="img/deco-florale.webp" alt="">
+
+          <h2>Nos<br>cistes</h2>
+          <p id="zone">Zone du jardin</p>
+          <a class="go" href="ar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="dots"><i class="on"></i><i></i><i></i></div>
+      </div>
+
+      <!-- humidité -->
+      <div class="g-hum card">
+        <div class="h"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span>Humidité du sol <span class="pill pill-coral" style="margin-left:auto">Détails</span></div>
+        <div class="hum-top"><div class="hum-big" id="hum">—<small> %</small></div><div class="hum-temp" id="temp">— °C</div></div>
+        <div class="hum-sub"><span id="hum-sub">d'humidité du sol</span></div>
+        <div class="mini-chart" id="miniChart"></div>
+        <div class="mini-lbl">Évolution sur 24 h</div>
+      </div>
+
+      <!-- mascotte -->
+      <div class="g-masc card masc">
+        <div class="ill"><img src="img/mascotte.png" width="88" height="88" alt="Notre mascotte"></div>
+        <div class="bubble"><b id="bubble-t">Tout va bien !</b><span id="bubble-s">Garrigue et Rosée ont assez d'eau.</span></div>
+      </div>
+
+      <!-- actions -->
+      <div class="g-actions">
+        <div class="actions">
+          <div class="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg><span>Arroser</span></div>
+          <div class="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12C12 8.5 9.5 6 6 6c0 3.5 2.5 6 6 6z"/></svg><span>Nourrir</span></div>
+          <div class="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg><span>Interagir</span></div>
+        </div>
+      </div>
+
+      <!-- conseil -->
+      <div class="g-conseil card">
+        <div class="h"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12c1 1 1 2 1 3h6c0-1 0-2 1-3a7 7 0 0 0-4-12z"/></svg></span>Conseil du jour</div>
+        <div class="conseil"><div class="txt" id="conseil">Chargement…</div></div>
+      </div>
+
+      <!-- état du sol -->
+      <div class="g-etat card">
+        <div class="h"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span>État du sol <span class="pill pill-coral" id="sol-pill" style="margin-left:auto">—</span></div>
+        <div class="gauge"><span class="mk" id="gauge-mk" style="left:50%"></span></div>
+        <div class="gauge-lbl"><span>Sec</span><span class="mid">Idéal 5 – 25 %</span><span>Humide</span></div>
+      </div>
+
+      <!-- grand graphique -->
+      <div class="g-chart card">
+        <div class="chart-head"><div class="h" style="margin:0">Évolution sur 24 h</div>
+          <div class="toggle" id="toggle"><b class="on" data-h="24">24 h</b><b data-h="168">7 j</b></div></div>
+        <div class="stats3">
+          <div class="s"><div class="v" id="s-hum">—</div><div class="l">Humidité</div></div>
+          <div class="s"><div class="v" id="s-temp">—</div><div class="l">Température</div></div>
+          <div class="s"><div class="v" id="s-ec">—</div><div class="l">Conductivité</div></div>
+        </div>
+        <div class="big-chart" id="chart"></div>
+        <div class="axis"><span id="ax1"></span><span id="ax2"></span></div>
+      </div>
+
+      <!-- mes plantes -->
+      <div class="g-plantes card">
+        <div class="h" style="justify-content:space-between">Mes plantes <span class="muted" id="nb-plantes" style="font-size:.78rem;font-weight:500"></span></div>
+        <div id="plantes"></div>
+        <div class="ajouter">+ Ajouter une plante</div>
+      </div>
+
+      <!-- mes actions -->
+      <div class="g-mesact card">
+        <div class="h" style="justify-content:space-between">Mes actions <span class="voir">Voir tout ›</span></div>
+        <div class="chk done"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span><span>Vérifier l'humidité du sol</span></div>
+        <div class="chk"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span><span>Regarder les cistes en AR</span></div>
+        <div class="chk"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span><span>Lire le conseil du jour</span></div>
+      </div>
+
+      <!-- lien mascotte -->
+      <div class="g-lien card">
+        <div class="h" style="justify-content:space-between"><span><span class="coral">♥</span> Lien avec ta mascotte</span><span class="muted" style="font-size:.8rem">4 / 8</span></div>
+        <div class="lien-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <!-- capteur -->
+      <div class="g-capteur card">
+        <div class="h">Capteur T05</div>
+        <div class="kv"><span class="k">Zone</span><span id="cap-zone">—</span></div>
+        <div class="kv"><span class="k">Sonde</span><span id="cap-sonde">—</span></div>
+        <div class="kv"><span class="k">Dernière synchro</span><span id="cap-sync">—</span></div>
+      </div>
+
+      <!-- mode AR -->
+      <a class="g-ar ar-banner" href="ar.html">
+        <div><div class="t">Voir en réalité augmentée</div><div class="s">Pointe ta caméra vers tes cistes</div></div>
+        <div class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- nav bas (mobile) -->
+  <nav class="nav">
+    <a href="#" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21c-4-1-7-5-7-10 5 0 9 2 10 7"/><path d="M11 21c0-6 3-11 9-13-1 7-4 12-9 13z"/></svg></a>
+    <a href="ar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9M12 19V5M19 19v-7"/></svg></a>
+  </nav>
+
+  <script src="commun.js"></script>
+  <script src="maquette.js"></script>
+</body>
+</html>

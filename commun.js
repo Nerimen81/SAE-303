@@ -19,12 +19,12 @@ const PACK = '';
 // --- Les photos des plantes ---
 
 // Un dictionnaire : à chaque code de plante on associe une image.
-const PHOTOS = { 'CIS-08': 'img/garrigue.jpg', 'CIS-09': 'img/rosee.jpg' };
+const PHOTOS = { 'CIS-08': 'img/fleur-magenta.png', 'CIS-09': 'img/fleur-rose.png' };
 
 // Renvoie la photo d'une plante à partir de son code.
 // Le "|| 'img/garrigue.jpg'" = si le code n'est pas dans la liste, on met une photo par défaut.
 function photoDe(code) {
-  return PHOTOS[code] || 'img/garrigue.jpg';
+  return PHOTOS[code] || 'img/fleur-rose.png';
 }
 
 // --- Aller chercher des données dans l'API ---
