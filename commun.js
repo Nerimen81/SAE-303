@@ -96,24 +96,13 @@ function creerCarte(plant) {
     (sp.scientific_name ? '<br><i>' + sp.scientific_name + '</i>' : '') +
     (sp.cultivar ? " '" + sp.cultivar + "'" : '');
 
-  // On crée un bloc HTML vide (une "carte").
-  const el = document.createElement('article');
+  // On crée une rangée plante (même format que le dashboard, pour un seul style.css).
+  const el = document.createElement('div');
   el.className = 'plant';
-  // On garde l'état du sol dans un attribut, pour pouvoir colorer la carte en CSS.
-  el.dataset.sol = sol.state || 'unknown';
-  // On remplit la carte : photo, nom, espèce, et les 2 mesures.
-  // Les ${...} veulent dire "mets ici la vraie valeur".
   el.innerHTML = `
-    <div class="thumb"><img src="${photoDe(plant.code)}" alt="${plant.name}" loading="lazy"></div>
-    <div class="p-info">
-      <div class="name">${plant.name}</div>
-      <div class="meta">${meta}</div>
-    </div>
-    <div class="p-stats">
-      <div class="stat">${ICONE_GOUTTE}${formateMesure(hum)}</div>
-      <div class="stat">${ICONE_TEMP}${formateMesure(temp)}</div>
-    </div>
+    <div class="av"><img src="${photoDe(plant.code)}" alt="${plant.name}" loading="lazy"></div>
+    <div class="nm"><b>${plant.name}</b><span>${plant.code} · Sol ${sol.label ?? '?'}</span></div>
+    <div class="mini"><span class="pill">${formateMesure(hum)}</span><span class="pill">${formateMesure(temp)}</span></div>
   `;
-  // On renvoie la carte finie, prête à être mise dans la page.
   return el;
 }
