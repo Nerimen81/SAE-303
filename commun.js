@@ -14,17 +14,17 @@ const MON_TRACKER = 't05-sud-est';
 
 // Le slug du "pack" (le fichier qui regroupe tous les trackers pour l'AR).
 // Vide pour l'instant : on l'aura quand les profs l'auront compilé.
-const PACK = '';
+const PACK = 'jardin';
 
 // --- Les photos des plantes ---
 
 // Un dictionnaire : à chaque code de plante on associe une image.
-const PHOTOS = { 'CIS-08': 'img/fleur-magenta.png', 'CIS-09': 'img/fleur-rose.png' };
+const PHOTOS = { 'CIS-08': 'img/cistus_magenta.png', 'CIS-09': 'img/cistus_pink.png' };
 
 // Renvoie la photo d'une plante à partir de son code.
 // Le "|| 'img/garrigue.jpg'" = si le code n'est pas dans la liste, on met une photo par défaut.
 function photoDe(code) {
-  return PHOTOS[code] || 'img/fleur-rose.png';
+  return PHOTOS[code] || 'img/cistus_pink.png';
 }
 
 // --- Aller chercher des données dans l'API ---
