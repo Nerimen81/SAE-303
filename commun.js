@@ -16,6 +16,41 @@ const MON_TRACKER = 't05-sud-est';
 // Vide pour l'instant : on l'aura quand les profs l'auront compilé.
 const PACK = 'jardin';
 
+// --- Le menu (le même sur toutes les pages) ---
+
+// Les 4 entrées du menu : la page, le texte, et le petit dessin SVG.
+const MENU = [
+  { id: 'accueil', href: 'index.html', label: 'Accueil',
+    svg: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>' },
+  { id: 'cistes', href: 'plantes.html', label: 'Mes cistes',
+    svg: '<circle cx="12" cy="10" r="2.4"/><path d="M12 7.6C11 5 9 4 7.5 5S6.4 8.6 9.6 10M14.4 10c3.2-1.4 3.5-4 2.1-5S13 5 12 7.6M9.6 10c-3 1.2-3.4 3.9-2 4.9s3.4.2 4.4-2.5M12 12.4c1 2.7 3 3.5 4.4 2.5s1-3.7-2-4.9M12 13v8"/>' },
+  { id: 'ar', href: 'ar.html', label: 'Mode AR', classe: 'mi-ar',
+    svg: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="m12 7 4 2.3v4.6L12 16l-4-2.1V9.3z"/><path d="m8 9.3 4 2.2 4-2.2M12 11.5V16"/>' },
+  { id: 'evolution', href: 'index.html#evolution', label: 'Évolution',
+    svg: '<path d="M4 19h16"/><path d="m5 15 4-5 4 3 6-7"/>' },
+];
+
+// Construit le menu et l'ajoute au début de la page.
+// La page dit elle-même quelle entrée est active avec <body data-page="...">.
+function afficherMenu() {
+  const actif = document.body.dataset.page;
+  const nav = document.createElement('nav');
+  nav.className = 'menu';
+  nav.setAttribute('aria-label', 'Menu principal');
+  // Pour chaque entrée, on fabrique un lien ; celui de la page courante reçoit la classe "on".
+  const liens = MENU.map((m) => `
+    <a class="mi ${m.classe || ''} ${m.id === actif ? 'on' : ''}" href="${m.href}" ${m.id === actif ? 'aria-current="page"' : ''}>
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${m.svg}</svg></span>
+      <span>${m.label}</span>
+    </a>`).join('');
+  nav.innerHTML = `
+    <a class="menu-logo" href="index.html"><img src="img/logo_cistea.png" alt="Cistea"></a>
+    ${liens}
+    <div class="menu-bas"><img src="img/mascotte.png" alt=""><span>Zone T05<br>Sud-est</span></div>`;
+  document.body.prepend(nav);
+}
+afficherMenu();
+
 // --- Les photos des plantes ---
 
 // Un dictionnaire : à chaque code de plante on associe une image.

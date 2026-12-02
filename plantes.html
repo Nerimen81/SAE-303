@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cistea · Vos cistes</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="cistes">
+  <!-- Le menu est ajouté ici par commun.js. -->
+
+  <div class="page">
+    <div class="decor"></div>
+
+    <main class="wrap">
+      <header class="top">
+        <div>
+          <h1>Vos cistes</h1>
+          <p class="sub" id="sub">Chargement des fiches…</p>
+        </div>
+        <div class="top-r">
+          <a class="btn-ar" href="ar.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>
+            Voir en réalité augmentée
+          </a>
+        </div>
+      </header>
+
+      <div class="section-t"><h2>Fiches plantes</h2><span id="maj">—</span></div>
+
+      <!-- Une fiche par plante, ajoutée par plantes.js -->
+      <div class="fiches" id="fiches"><p class="vide">Chargement…</p></div>
+    </main>
+  </div>
+
+  <script src="commun.js"></script>
+  <script src="plantes.js"></script>
+</body>
+</html>

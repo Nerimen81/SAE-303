@@ -6,136 +6,181 @@
 <title>Cistea · Mon Jardin — Tableau de bord</title>
 <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <img class="decor" src="img/floral_band.webp" alt="" />
+<body data-page="accueil">
+  <!-- Le menu est ajouté ici par commun.js (le même sur toutes les pages). -->
 
-  <div class="wrap">
-    <!-- header -->
-    <div class="head">
-      <div class="t serif">Mon Jardin</div>
-      <div class="sub" id="sub">Chargement des données du capteur…</div>
-    </div>
-    <div class="barline">
-      <div class="l">Tableau de bord</div>
-      <div class="r" id="now"></div>
-    </div>
+  <div class="page">
+    <div class="decor"></div>
 
-    <div class="grid">
-      <!-- ========== LEFT PANEL ========== -->
-      <div class="card panel col-left">
-        <a class="hero" href="ar.html">
-          <div class="fl"></div>
-          <h3>Nos<br>cistes</h3>
-          <p id="hero-sub">Zone T05 · Sud-est</p>
-          <div class="dots"><i class="on"></i><i></i><i></i></div>
-          <span class="round-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </a>
-
-        <div class="lbl-row"><span class="a">Mes plantes</span><span class="b" id="nb-plantes">—</span></div>
-        <div id="plants"></div>
-        <div class="add">+ Ajouter une plante</div>
-
-        <div class="lbl-row"><span class="a">Dernière mesure</span></div>
-        <div class="measure">
-          <div><div class="big" id="mes-hum">—<i>%</i></div><div class="u">d'humidité du sol</div></div>
-          <div class="sep"></div>
-          <div class="tp" id="mes-temp">— °C</div>
+    <main class="wrap">
+      <!-- ===== En-tête ===== -->
+      <header class="top">
+        <div>
+          <h1>Mon Jardin</h1>
+          <p class="sub" id="sub">Chargement des données du capteur…</p>
         </div>
-
-        <div class="sensor">
-          <div class="sh"><b><span class="dot"></span>Capteur T05</b><span class="ok">Connecté</span></div>
-          <div class="srow"><span class="k">Zone</span><span class="v" id="cap-zone">—</span></div>
-          <div class="srow"><span class="k">Dernière synchro</span><span class="v" id="cap-sync">—</span></div>
-          <div class="srow"><span class="k">Sonde</span><span class="v" id="cap-sonde">—</span></div>
+        <div class="top-r">
+          <span class="now" id="now"></span>
+          <a class="btn-ar" href="ar.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>
+            Voir en réalité augmentée
+          </a>
         </div>
-      </div>
+      </header>
 
-      <!-- ========== HUMIDITY ========== -->
-      <div class="card hum mid-top-a">
-        <div class="top"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="#5aa9e6"><path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/></svg>Humidité du sol</b>
-          <span class="chipbtn">Détails</span></div>
-        <div class="val"><div class="n" id="hum-val">—<i>%</i></div><div class="vs"></div><div class="tp" id="hum-temp">— °C</div></div>
-        <div class="cap" id="hum-cap">d'humidité du sol</div>
-        <div class="evo">Évolution sur 24 h</div>
-        <svg class="spark" id="hum-spark" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
-      </div>
+      <div class="section-t"><h2>Tableau de bord</h2><span id="maj">—</span></div>
 
-      <!-- ========== AR ========== -->
-      <a class="card ar mid-top-b" href="ar.html">
-        <img class="ph" src="img/ar_garden.jpg" alt="Jardin" />
-        <div class="ov"></div>
-        <div class="badge-ar"><span class="d"></span>Mode AR</div>
-        <div class="far">Éloignez-vous</div>
-        <div class="cap"><b>Voir en réalité augmentée</b><span>Pointe ta caméra vers tes cistes</span></div>
-        <span class="round-btn ghost"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a>
+      <div class="grid">
+        <!-- ===== Ligne 1 : carrousel · humidité · mascotte ===== -->
 
-      <!-- ========== EVOLUTION ========== -->
-      <div class="card evo-card evolution">
-        <div class="evo-head">
-          <div><div class="ti">Évolution sur 24 h</div>
-            <div class="st" id="ev-sub">Capteur T05 · sonde · mesure toutes les heures</div></div>
-          <div class="periods" id="ev-periods"><span class="p on" data-h="24">24 h</span><span class="p" data-h="168">7 j</span><span class="p" data-h="720">30 j</span></div>
-        </div>
-        <div class="evo-stats">
-          <div class="es"><div class="h"><span class="d" style="background:var(--brique)"></span>Humidité du sol</div><div class="n" id="ev-hum">—</div><div class="mm" id="ev-hum-mm">—</div></div>
-          <div class="es"><div class="h"><span class="d" style="background:#fff"></span>Température</div><div class="n" id="ev-temp">—</div><div class="mm" id="ev-temp-mm">—</div></div>
-          <div class="es"><div class="h"><span class="d" style="background:var(--mauve)"></span>Conductivité</div><div class="n" id="ev-ec">—</div><div class="mm" id="ev-ec-mm">—</div></div>
-        </div>
-        <div class="chart">
-          <svg viewBox="0 0 580 220" width="100%" preserveAspectRatio="none" style="height:230px">
-            <g stroke="rgba(255,255,255,.08)" stroke-width="1">
-              <line x1="0" y1="20" x2="580" y2="20"/><line x1="0" y1="70" x2="580" y2="70"/>
-              <line x1="0" y1="120" x2="580" y2="120"/><line x1="0" y1="170" x2="580" y2="170"/><line x1="0" y1="200" x2="580" y2="200"/>
-            </g>
-            <path id="ev-area" d="M0 200 L580 200 Z" fill="rgba(217,71,43,.18)"/>
-            <path id="ev-line" d="M0 120" fill="none" stroke="var(--brique)" stroke-width="3"/>
-          </svg>
-          <div class="xaxis" id="ev-axis"><span>début</span><span>maintenant</span></div>
-        </div>
-      </div>
-
-      <!-- ========== RIGHT COLUMN ========== -->
-      <div class="col-right">
-        <div class="card conseil">
-          <div class="ic"><img src="img/mascotte.png" style="width:28px" alt=""></div>
-          <div class="tx"><b>Conseil du jour</b><p id="conseil">Chargement…</p></div>
-          <span class="round-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-
-        <div class="card masc">
-          <div class="m"><img src="img/mascotte.png" alt="Mascotte"></div>
-          <div class="bubble"><b id="masc-b">Tout va bien !</b><p id="masc-p">Garrigue et Rosée ont assez d'eau.</p></div>
-        </div>
-
-        <div class="card actions">
-          <div class="ah"><b>Mes actions</b><a href="#">Voir tout ›</a></div>
-          <div class="todo done"><span class="c"></span><span>Vérifier l'humidité du sol</span></div>
-          <div class="todo"><span class="c"></span><span>Regarder les cistes en AR</span></div>
-          <div class="todo"><span class="c"></span><span>Lire le conseil du jour</span></div>
-        </div>
-
-        <div class="card quick">
-          <b>Actions rapides</b>
-          <div class="qg">
-            <div class="qbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/></svg>Arroser</div>
-            <div class="qbtn on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21v-9M12 12C12 8.5 9.5 6 6 6c0 3.5 2.5 6 6 6zM12 11c0-3 2.2-5 5-5 0 3-2.2 5-5 5z"/></svg>Nourrir</div>
-            <div class="qbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/></svg>Interagir</div>
+        <!-- Carrousel "Nos cistes" : 1re diapo = la zone (photo), puis une diapo par plante (ajoutées par site.js) -->
+        <section class="card carrousel s5 c-carrousel" id="carrousel" aria-roledescription="carrousel" aria-label="Nos cistes">
+          <div class="slides" id="slides">
+            <article class="slide slide-photo" data-code="zone">
+              <img class="ph" id="zone-photo" src="img/ar_garden.jpg" alt="Les cistes du jardin" />
+              <span class="credit" id="zone-credit"></span>
+              <span class="kicker">Zone T05 · Sud-est</span>
+              <h3>Nos<br>cistes</h3>
+              <p class="meta" id="zone-meta">Ciste de Crète · 2 touffes suivies</p>
+              <div class="bas" id="zone-pills"></div>
+              <a class="round-btn" href="plantes.html" aria-label="Voir nos cistes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </article>
           </div>
-        </div>
+          <button class="fleche prev" id="prev" aria-label="Diapo précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button class="fleche next" id="next" aria-label="Diapo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></button>
+          <div class="dots" id="dots"></div>
+        </section>
 
-        <div class="card sol">
-          <div class="sh"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="#5aa9e6"><path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/></svg>État du sol</b><span class="badge" id="sol-badge">—</span></div>
+        <!-- Humidité du sol : LA mesure la plus importante, en grand -->
+        <section class="card hum s4 c-hum">
+          <div class="titre-carte">
+            <b><svg viewBox="0 0 24 24" fill="#5aa9e6"><path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/></svg>Humidité du sol</b>
+            <span class="badge" id="hum-badge">—</span>
+          </div>
+          <div class="val">
+            <div class="n" id="hum-val">—<i>%</i></div>
+            <div class="vs"></div>
+            <div class="tp"><svg viewBox="0 0 24 24" fill="none" stroke="#ef6a40" stroke-width="2.4"><path d="M12 3v10"/><circle cx="12" cy="17" r="3"/></svg><span id="hum-temp">— °C</span></div>
+          </div>
+          <div class="cap" id="hum-cap">Moyenne des plantes de la zone</div>
+          <div class="spark-zone">
+            <svg class="spark" id="hum-spark" viewBox="0 0 300 92" preserveAspectRatio="none"></svg>
+            <span class="legende">Évolution sur 24 h</span>
+          </div>
+        </section>
+
+        <!-- Mascotte + conseil du jour -->
+        <section class="card masc s3 c-masc">
+          <div class="haut">
+            <div class="m"><img src="img/mascotte.png" alt="Mascotte Cistea"></div>
+            <div class="bubble"><b id="masc-b">Tout va bien&nbsp;!</b><p id="masc-p">Chargement…</p></div>
+          </div>
+          <div class="conseil">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/></svg></span>
+            <div><b>Conseil du jour</b><p id="conseil">Chargement…</p></div>
+          </div>
+          <div class="lien-m">
+            <div class="titre-carte"><b>❤ Lien avec ta mascotte</b><span class="legende" id="lien-c">0 / 6</span></div>
+            <div class="seg" id="lien-seg"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </section>
+
+        <!-- ===== Ligne 2 : les autres indicateurs ===== -->
+        <section class="card kpi s3">
+          <div class="kh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></span>Température du sol</div>
+          <div class="kv" id="k-temp">—</div>
+          <div class="legende" id="k-temp-l">moyenne de la zone</div>
+        </section>
+        <section class="card kpi s3">
+          <div class="kh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>Conductivité</div>
+          <div class="kv" id="k-ec">—</div>
+          <div class="legende">sels minéraux dans le sol</div>
+        </section>
+        <section class="card kpi s3">
+          <div class="titre-carte"><div class="kh"><span class="ic"><svg viewBox="0 0 24 24" fill="#5aa9e6"><path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/></svg></span>État du sol</div></div>
           <div class="track"><div class="cur" id="sol-cur"></div></div>
           <div class="leg"><span>Sec</span><span class="mid">Idéal 5 – 25 %</span><span>Humide</span></div>
-        </div>
+        </section>
+        <section class="card kpi s3">
+          <div class="titre-carte"><div class="kh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></span>Capteur</div><span class="statut-ok" id="cap-etat">En ligne</span></div>
+          <div class="srow"><span class="k">Sonde</span><span class="v" id="cap-sonde">—</span></div>
+          <div class="srow"><span class="k">Dernière synchro</span><span class="v" id="cap-sync">—</span></div>
+        </section>
 
-        <div class="card lien">
-          <div class="lh"><b>❤ Lien avec ta mascotte</b><span class="c">4 / 6</span></div>
-          <div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-        </div>
+        <!-- ===== Ligne 3 : graphique d'évolution · liste des plantes ===== -->
+        <section class="card evo-card s8 c-evo" id="evolution">
+          <div class="evo-head">
+            <div><div class="ti" id="ev-titre">Évolution sur 24 h</div>
+              <div class="st" id="ev-sub">Capteur T05 · mesure toutes les heures</div></div>
+            <div class="periods" id="ev-periods"><button class="p on" data-h="24">24 h</button><button class="p" data-h="168">7 j</button><button class="p" data-h="720">30 j</button></div>
+          </div>
+          <!-- Cliquer sur une des 3 mesures change la courbe affichée -->
+          <div class="evo-stats" id="ev-stats">
+            <button class="es on" data-m="soil_moisture"><div class="h"><span class="d" style="background:var(--brique)"></span>Humidité</div><div class="n" id="ev-hum">—</div><div class="mm" id="ev-hum-mm">—</div></button>
+            <button class="es" data-m="soil_temperature"><div class="h"><span class="d" style="background:#f6e7e3"></span>Température</div><div class="n" id="ev-temp">—</div><div class="mm" id="ev-temp-mm">—</div></button>
+            <button class="es" data-m="soil_EC"><div class="h"><span class="d" style="background:var(--mauve)"></span>Conductivité</div><div class="n" id="ev-ec">—</div><div class="mm" id="ev-ec-mm">—</div></button>
+          </div>
+          <div class="chart">
+            <svg viewBox="0 0 580 220" preserveAspectRatio="none">
+              <defs><linearGradient id="ev-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop id="ev-s1" offset="0" stop-color="#d9472b" stop-opacity=".45"/>
+                <stop id="ev-s2" offset="1" stop-color="#d9472b" stop-opacity="0"/></linearGradient></defs>
+              <g stroke="rgba(255,255,255,.08)" stroke-width="1">
+                <line x1="0" y1="6" x2="580" y2="6"/><line x1="0" y1="58" x2="580" y2="58"/>
+                <line x1="0" y1="110" x2="580" y2="110"/><line x1="0" y1="162" x2="580" y2="162"/><line x1="0" y1="214" x2="580" y2="214"/>
+              </g>
+              <path id="ev-area" d="M0 220 L580 220 Z" fill="url(#ev-grad)"/>
+              <path id="ev-line" d="M0 110" fill="none" stroke="#d9472b" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+            </svg>
+            <div class="yaxis"><span id="ev-ymax"></span><span id="ev-ymin"></span></div>
+            <div class="xaxis" id="ev-axis"><span>—</span><span>—</span><span>—</span><span>—</span><span>maintenant</span></div>
+          </div>
+        </section>
+
+        <section class="card plantes s4 c-plantes">
+          <div class="titre-carte"><b>Mes plantes</b><a class="lien" href="plantes.html">Voir les fiches ›</a></div>
+          <div id="plants" style="display:flex;flex-direction:column;gap:10px"></div>
+          <div class="add">+ Ajouter une plante</div>
+          <div class="espece" id="espece"></div>
+          <div class="capteur">
+            <div class="srow"><span class="k">Zone</span><span class="v" id="cap-zone">—</span></div>
+            <div class="srow"><span class="k">Espèce</span><span class="v" id="cap-espece">—</span></div>
+          </div>
+        </section>
+
+        <!-- ===== Ligne 4 : mode AR · actions ===== -->
+        <a class="card ar s6 c-ar" href="ar.html">
+          <img class="ph" src="img/ar_garden.jpg" alt="" />
+          <div class="ov"></div>
+          <div class="contenu">
+            <span class="badge-ar"><span class="d"></span>Mode AR</span>
+            <h3>Voir mes cistes en réalité augmentée</h3>
+            <p>Vise le tracker T05 avec ton téléphone : une ciste 3D pousse et tes mesures s'affichent en direct.</p>
+            <span class="btn-ar">Lancer la caméra
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+        </a>
+
+        <section class="card actions s3 c-actions">
+          <div class="titre-carte"><b>Mes actions</b><span class="legende" id="act-c">1 / 3</span></div>
+          <div style="margin-top:8px">
+            <button class="todo done"><span class="c"></span><span>Vérifier l'humidité du sol</span></button>
+            <button class="todo"><span class="c"></span><span>Regarder les cistes en AR</span></button>
+            <button class="todo"><span class="c"></span><span>Lire le conseil du jour</span></button>
+          </div>
+        </section>
+
+        <section class="card quick s3 c-quick">
+          <b style="font-size:14px">Actions rapides</b>
+          <div class="qg">
+            <button class="qbtn" data-msg="Arrosage noté : la sonde le verra à la prochaine mesure."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/></svg>Arroser</button>
+            <button class="qbtn" data-msg="Engrais noté pour la zone T05."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21v-9M12 12C12 8.5 9.5 6 6 6c0 3.5 2.5 6 6 6zM12 11c0-3 2.2-5 5-5 0 3-2.2 5-5 5z"/></svg>Nourrir</button>
+            <button class="qbtn" data-msg="Ta mascotte est contente de te voir !"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/></svg>Interagir</button>
+          </div>
+          <p class="retour-action" id="retour-action"></p>
+        </section>
       </div>
-    </div>
+    </main>
   </div>
 
   <script src="commun.js"></script>

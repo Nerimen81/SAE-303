@@ -9,6 +9,7 @@
 const scene = document.querySelector('a-scene');
 const statut = document.querySelector('#statut');
 const panneau = document.querySelector('#panneau');
+const viseur = document.querySelector('#viseur');
 
 // La scène A-Frame met un peu de temps à se charger.
 // Cette "promesse" nous dira quand elle est prête (pour ne rien faire trop tôt).
@@ -56,7 +57,7 @@ function creerAncre(cible) {
   bandeau.setAttribute('width', 1);
   bandeau.setAttribute('height', 0.25);
   bandeau.setAttribute('position', '0 0.65 0');
-  bandeau.setAttribute('color', notre ? '#3f6b43' : '#552a28'); // vert pour le nôtre, sombre pour les autres
+  bandeau.setAttribute('color', notre ? '#d9472b' : '#4e1a2e'); // brique (couleur Cistea) pour le nôtre, sombre pour les autres
   bandeau.setAttribute('opacity', 0.9);
 
   // Le texte (le nom) écrit sur le bandeau.
@@ -121,6 +122,7 @@ async function majPanneau(cible) {
 async function trackerTrouve(cible) {
   visible = cible;
   statut.hidden = true;   // on cache le message "Visez un tracker"
+  viseur.hidden = true;   // et le viseur
   panneau.hidden = false; // on montre le panneau
   await majPanneau(cible);
   // Comme le dashboard, on rafraîchit les mesures du panneau chaque minute.
@@ -135,6 +137,7 @@ function trackerPerdu(cible) {
   clearInterval(rafraichir);     // on arrête de rafraîchir quand le tracker disparaît
   panneau.hidden = true;         // on cache le panneau
   statut.hidden = false;         // et on remontre le message
+  viseur.hidden = false;         // et le viseur
 }
 
 // Si la caméra n'arrive pas à s'ouvrir, on explique pourquoi (au lieu d'un écran noir).

@@ -14,7 +14,8 @@
   <script src="ciste-3d.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="mode-ar">
+<body class="mode-ar" data-page="ar">
+  <!-- Le menu est ajouté par commun.js (le même que sur le tableau de bord). -->
   <div id="ar">
     <a-scene
       mindar-image="autoStart: false; uiScanning: no; maxTrack: 1"
@@ -25,7 +26,10 @@
     </a-scene>
   </div>
 
-  <a class="retour" href="index.html">← Tableau de bord</a>
+  <a class="retour" href="index.html">← Retour</a>
+  <div class="ar-titre"><span class="d"></span>Mode AR · Zone T05</div>
+  <!-- Le viseur aide à cadrer le tracker ; il disparaît quand le tracker est reconnu. -->
+  <div class="viseur" id="viseur"></div>
   <p id="statut">Chargement…</p>
   <aside id="panneau" hidden></aside>
 
