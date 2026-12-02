@@ -172,16 +172,42 @@ function fleurDe(slug) {
 
 // --- Aller chercher des données dans l'API ---
 
+// --- File d'attente : on ne lance PAS trop de requêtes en même temps ---
+// L'API du jardin limite le débit : si on envoie 12 requêtes d'un coup, elle
+// répond 429 (Too Many Requests). On limite donc à 3 requêtes simultanées,
+// et on réessaie en cas de 429 (petite pause qui augmente).
+let _actifs = 0;
+const _file = [];
+function _attendrePlace() {
+  if (_actifs < 3) return Promise.resolve();
+  return new Promise((resoudre) => _file.push(resoudre));
+}
+function _libererPlace() {
+  _actifs--;
+  const suivant = _file.shift();
+  if (suivant) suivant();
+}
+const _pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
 // "async" = cette fonction fait quelque chose qui prend un peu de temps (attendre l'API).
 async function lireApi(chemin) {
-  // On envoie la demande à l'API et on ATTEND la réponse ("await").
-  const reponse = await fetch(API + chemin);
-  // Si l'API a renvoyé une erreur (adresse fausse, etc.), on arrête et on prévient.
-  if (!reponse.ok) throw new Error(chemin + ' a répondu ' + reponse.status);
-  // La réponse est du texte JSON : on le transforme en objet utilisable.
-  const json = await reponse.json();
-  // On renvoie seulement la partie "data" (le reste ne nous sert pas).
-  return json.data;
+  await _attendrePlace();
+  _actifs++;
+  try {
+    for (let essai = 0; ; essai++) {
+      // On envoie la demande à l'API et on ATTEND la réponse ("await").
+      const reponse = await fetch(API + chemin);
+      // Trop de requêtes : on patiente puis on réessaie (jusqu'à 4 fois).
+      if (reponse.status === 429 && essai < 4) { await _pause(500 * (essai + 1)); continue; }
+      // Si l'API a renvoyé une erreur (adresse fausse, etc.), on arrête et on prévient.
+      if (!reponse.ok) throw new Error(chemin + ' a répondu ' + reponse.status);
+      // La réponse est du texte JSON : on renvoie seulement la partie "data".
+      const json = await reponse.json();
+      return json.data;
+    }
+  } finally {
+    _libererPlace();
+  }
 }
 
 // Récupère la fiche complète de PLUSIEURS plantes en même temps.

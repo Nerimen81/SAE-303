@@ -142,3 +142,48 @@ async function charger() {
 
 charger();
 setInterval(charger, 60 * 1000);
+
+// ===================================================================
+// Le jardin par zone : les 3 sondes du jardin, avec toutes leurs plantes.
+// Chaque sonde mesure le sol d'une zone : ses plantes partagent donc le même état.
+// ===================================================================
+const SONDES = ['capteur-jardin-sol1', 'capteur-jardin-sol2', 'capteur-jardin-sol3'];
+const ETAT_ZONE = { ok: 'Sol correct', dry: 'À arroser', wet: 'Trop humide', unknown: 'Inconnu' };
+// Même règle que l'API : l'idéal est entre 5 et 25 % d'humidité.
+const etatHumidite = (h) => h == null ? 'unknown' : h < 5 ? 'dry' : h > 25 ? 'wet' : 'ok';
+
+function creerZone(d) {
+  const mesure = (s) => (d.latest || []).find((m) => m.sensor === s);
+  const hum = mesure('soil_moisture')?.v, temp = mesure('soil_temperature')?.v;
+  const etat = etatHumidite(hum);
+  const plants = d.plants || [];
+  // Est-ce la zone de NOS cistes ? (sa carte est mise en avant)
+  const notre = plants.some((p) => p.code === 'CIS-08');
+  const el = document.createElement('article');
+  el.className = 'card zone' + (notre ? ' notre' : '');
+  el.innerHTML = `
+    <div class="titre-carte"><b>${d.name || d.slug}</b>${notre ? '<span class="badge">Ta zone</span>' : ''}</div>
+    <div class="zone-chiffres">
+      <div><span class="legende">Humidité</span><b>${fmt(hum)} %</b></div>
+      <div><span class="legende">Sol</span><b>${fmt(temp)} °C</b></div>
+      <div><span class="legende">Plantes</span><b>${plants.length}</b></div>
+    </div>
+    <p class="zone-etat etat e-${etat}">${ETAT_ZONE[etat]}</p>
+    <details>
+      <summary>Voir les ${plants.length} plantes</summary>
+      <ul class="zone-liste">${plants.map((p) => `<li><b>${p.name}</b> <span>${p.code}</span></li>`).join('')}</ul>
+    </details>`;
+  return el;
+}
+
+async function chargerZones() {
+  try {
+    const sondes = await Promise.all(SONDES.map((id) => lireApi('/devices/' + id)));
+    const total = sondes.reduce((n, d) => n + (d.plants || []).length, 0);
+    document.querySelector('#nb-zones').textContent = `${sondes.length} sondes · ${total} plantes`;
+    document.querySelector('#zones').replaceChildren(...sondes.map(creerZone));
+  } catch (e) {
+    document.querySelector('#zones').innerHTML = '<p class="vide">Zones indisponibles pour le moment.</p>';
+  }
+}
+chargerZones();
