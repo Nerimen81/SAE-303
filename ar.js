@@ -67,11 +67,23 @@ function creerAncre(cible) {
   texte.setAttribute('wrap-count', 30);
   texte.setAttribute('position', '0 0.65 0.01');
 
-  // On met le texte sur le bandeau, et le bandeau dans l'ancre.
-  ancre.append(bandeau, texte);
+  // La ciste 3D qui poussera sur ce tracker (composant défini dans ciste-3d.js).
+  const plante3d = document.createElement('a-entity');
+  plante3d.setAttribute('ciste-3d', '');
+
+  // On met le texte sur le bandeau, puis le bandeau et la plante 3D dans l'ancre.
+  ancre.append(bandeau, texte, plante3d);
   // Deux événements : quand la caméra trouve le tracker, et quand elle le perd.
-  ancre.addEventListener('targetFound', () => trackerTrouve(cible));
-  ancre.addEventListener('targetLost', () => trackerPerdu(cible));
+  ancre.addEventListener('targetFound', () => {
+    // On (re)lance la pousse de la plante 3D, puis on affiche le panneau d'infos.
+    plante3d.components['ciste-3d']?.pousser();
+    trackerTrouve(cible);
+  });
+  ancre.addEventListener('targetLost', () => {
+    // On replie la plante (elle repoussera au prochain passage) et on cache le panneau.
+    plante3d.components['ciste-3d']?.reset();
+    trackerPerdu(cible);
+  });
   return ancre;
 }
 
