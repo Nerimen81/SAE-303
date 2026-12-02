@@ -85,12 +85,14 @@ route `/ar/trackers/t05-sud-est`, qui renvoie notre tracker et nos deux plantes.
 Ensuite, pour chaque plante, il demande `/plants/CIS-08` et récupère les dernières
 mesures et l'état du sol. Enfin, il affiche une ligne par plante et calcule les
 moyennes, qu'il place dans les cartes et les graphiques.
-Deux détails qu'on assume : si une sonde n'a rien renvoyé, la valeur est `null`,
-et on affiche un tiret plutôt qu'un "null" moche. Et un `setInterval` relance tout
-**chaque minute**, pour rester à jour. Tout passe par une seule fonction,
-`lireApi`, qui fait le `fetch` et renvoie les données : c'est le cœur du code.
-Dernière chose : les courbes ne sont **pas des images**, on les **dessine en
-SVG** à partir des points renvoyés par l'API. »
+On soigne la justesse des valeurs : la bonne unité, l'**heure de Paris** — l'API
+donne de l'UTC, donc on la reconvertit — et un **tiret** quand une sonde n'a rien
+renvoyé, jamais de "null %" à l'écran. Un `setInterval` relance tout **chaque
+minute**, sans recharger la page. Et si l'API ou une sonde lâche, on **l'affiche**
+au lieu de laisser une page blanche. Tout passe par une seule fonction, `lireApi`,
+qui fait le `fetch` et renvoie les données : c'est le cœur du code. Dernière chose :
+les courbes ne sont **pas des images**, on les **dessine en SVG** à partir des
+points renvoyés par l'API. »
 
 ---
 
@@ -108,7 +110,10 @@ de la 3D dans le navigateur, et **MindAR** pour reconnaître le tracker dans la
 caméra. Le code lit un **pack** — un seul fichier `.mind` qui réunit tous les
 trackers du jardin, via la route `/ar/packs/jardin` — puis crée un repère par
 tracker. On écoute ensuite deux événements : `targetFound` quand la caméra voit un
-tracker, `targetLost` quand elle le perd.
+tracker, `targetLost` quand elle le perd. Sur le tracker, on affiche **les mêmes
+mesures que sur le dashboard**, et elles se **rafraîchissent aussi chaque minute**
+tant qu'on vise le tracker. Il y a un bouton pour passer en AR et un autre pour
+revenir au dashboard, et la caméra se coupe quand on sort.
 Un choix qu'on assume : on utilise la version de MindAR **fournie par le jardin**,
 pas la version standard, parce qu'elle garde le tracker *le mieux* reconnu et pas
 le premier qui ressemble — ça évite les confusions entre groupes.
@@ -127,6 +132,13 @@ web-mmi : les deux plantes, l'humidité, la température, les courbes — tout v
 l'API, c'est en temps réel. »
 **(C)** « Et maintenant le mode AR : je vise le tracker avec le téléphone… la
 caméra le reconnaît, les infos s'affichent, et la ciste 3D pousse dessus. »
+
+**(D) — montrer son code (le barème demande que chacun en montre un bout)**
+« Voici la fonction que j'ai écrite, `lireApi` : elle fait le `fetch`, attend la
+réponse, la transforme en objet et renvoie les données. Tout le reste de l'app
+passe par elle. Et `creerCarte` (ou `lignePlante`) : une **seule** fonction qui
+fabrique la carte d'**une** plante — on l'appelle pour chaque plante au lieu de
+copier le même bloc. »
 *(Plan B si la caméra ou le réseau coince : avoir une courte vidéo de secours.)*
 
 ---

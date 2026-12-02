@@ -100,16 +100,21 @@ let rafraichir = null;
 
 // Remplit le panneau : le titre + une carte par plante (les MÊMES mesures que le dashboard).
 async function majPanneau(cible) {
-  const notre = cible.tracker.slug === MON_TRACKER;
-  // On va chercher les plantes (et leurs dernières mesures) de ce tracker.
-  const plants = await lirePlants(cible.plants);
-  // Le temps que l'API réponde, on a pu viser un autre tracker : on vérifie.
-  if (visible !== cible) return;
-  const titre = document.createElement('h2');
-  titre.className = 'panneau-titre';
-  titre.textContent = notre ? 'Notre tracker' : cible.tracker.name + ' (' + cible.tracker.group + ')';
-  // replaceChildren = on remet le titre + les cartes à jour d'un coup.
-  panneau.replaceChildren(titre, ...plants.map(creerCarte));
+  try {
+    const notre = cible.tracker.slug === MON_TRACKER;
+    // On va chercher les plantes (et leurs dernières mesures) de ce tracker.
+    const plants = await lirePlants(cible.plants);
+    // Le temps que l'API réponde, on a pu viser un autre tracker : on vérifie.
+    if (visible !== cible) return;
+    const titre = document.createElement('h2');
+    titre.className = 'panneau-titre';
+    titre.textContent = notre ? 'Notre tracker' : cible.tracker.name + ' (' + cible.tracker.group + ')';
+    // replaceChildren = on remet le titre + les cartes à jour d'un coup.
+    panneau.replaceChildren(titre, ...plants.map(creerCarte));
+  } catch (e) {
+    // Coupure réseau pendant un rafraîchissement : on le dit, sans erreur dans la console.
+    if (visible === cible) panneau.textContent = 'Mesures indisponibles pour le moment.';
+  }
 }
 
 // Appelée quand la caméra RECONNAÎT un tracker.
