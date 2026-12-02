@@ -3,139 +3,246 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Cistea · Mon Jardin — Tableau de bord</title>
+<title>Cistea · Tableau de bord du jardin</title>
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <img class="decor" src="img/floral_band.webp" alt="" />
-
-  <div class="wrap">
-    <!-- header -->
-    <div class="head">
-      <div class="t serif">Mon Jardin</div>
-      <div class="sub" id="sub">Chargement des données du capteur…</div>
-    </div>
-    <div class="barline">
-      <div class="l">Tableau de bord</div>
-      <div class="r" id="now"></div>
-    </div>
-
-    <div class="grid">
-      <!-- ========== LEFT PANEL ========== -->
-      <div class="card panel col-left">
-        <a class="hero" href="ar.html">
-          <div class="fl"></div>
-          <h3>Nos<br>cistes</h3>
-          <p id="hero-sub">Zone T05 · Sud-est</p>
-          <div class="dots"><i class="on"></i><i></i><i></i></div>
-          <span class="round-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </a>
-
-        <div class="lbl-row"><span class="a">Mes plantes</span><span class="b" id="nb-plantes">—</span></div>
-        <div id="plants"></div>
-        <div class="add">+ Ajouter une plante</div>
-
-        <div class="lbl-row"><span class="a">Dernière mesure</span></div>
-        <div class="measure">
-          <div><div class="big" id="mes-hum">—<i>%</i></div><div class="u">d'humidité du sol</div></div>
-          <div class="sep"></div>
-          <div class="tp" id="mes-temp">— °C</div>
-        </div>
-
-        <div class="sensor">
-          <div class="sh"><b><span class="dot"></span>Capteur T05</b><span class="ok">Connecté</span></div>
-          <div class="srow"><span class="k">Zone</span><span class="v" id="cap-zone">—</span></div>
-          <div class="srow"><span class="k">Dernière synchro</span><span class="v" id="cap-sync">—</span></div>
-          <div class="srow"><span class="k">Sonde</span><span class="v" id="cap-sonde">—</span></div>
-        </div>
-      </div>
-
-      <!-- ========== HUMIDITY ========== -->
-      <div class="card hum mid-top-a">
-        <div class="top"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="#5aa9e6"><path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/></svg>Humidité du sol</b>
-          <span class="chipbtn">Détails</span></div>
-        <div class="val"><div class="n" id="hum-val">—<i>%</i></div><div class="vs"></div><div class="tp" id="hum-temp">— °C</div></div>
-        <div class="cap" id="hum-cap">d'humidité du sol</div>
-        <div class="evo">Évolution sur 24 h</div>
-        <svg class="spark" id="hum-spark" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
-      </div>
-
-      <!-- ========== AR ========== -->
-      <a class="card ar mid-top-b" href="ar.html">
-        <img class="ph" src="img/ar_garden.jpg" alt="Jardin" />
-        <div class="ov"></div>
-        <div class="badge-ar"><span class="d"></span>Mode AR</div>
-        <div class="far">Éloignez-vous</div>
-        <div class="cap"><b>Voir en réalité augmentée</b><span>Pointe ta caméra vers tes cistes</span></div>
-        <span class="round-btn ghost"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  <div class="app">
+    <!-- ===================== MENU ===================== -->
+    <aside class="sidenav">
+     <div class="sidenav-inner">
+      <a class="brand" href="index.html" aria-label="Cistea">
+        <span class="brand-mark serif">C</span>
+        <span class="brand-tx">Cistea</span>
       </a>
-
-      <!-- ========== EVOLUTION ========== -->
-      <div class="card evo-card evolution">
-        <div class="evo-head">
-          <div><div class="ti">Évolution sur 24 h</div>
-            <div class="st" id="ev-sub">Capteur T05 · sonde · mesure toutes les heures</div></div>
-          <div class="periods" id="ev-periods"><span class="p on" data-h="24">24 h</span><span class="p" data-h="168">7 j</span><span class="p" data-h="720">30 j</span></div>
-        </div>
-        <div class="evo-stats">
-          <div class="es"><div class="h"><span class="d" style="background:var(--brique)"></span>Humidité du sol</div><div class="n" id="ev-hum">—</div><div class="mm" id="ev-hum-mm">—</div></div>
-          <div class="es"><div class="h"><span class="d" style="background:#fff"></span>Température</div><div class="n" id="ev-temp">—</div><div class="mm" id="ev-temp-mm">—</div></div>
-          <div class="es"><div class="h"><span class="d" style="background:var(--mauve)"></span>Conductivité</div><div class="n" id="ev-ec">—</div><div class="mm" id="ev-ec-mm">—</div></div>
-        </div>
-        <div class="chart">
-          <svg viewBox="0 0 580 220" width="100%" preserveAspectRatio="none" style="height:230px">
-            <g stroke="rgba(255,255,255,.08)" stroke-width="1">
-              <line x1="0" y1="20" x2="580" y2="20"/><line x1="0" y1="70" x2="580" y2="70"/>
-              <line x1="0" y1="120" x2="580" y2="120"/><line x1="0" y1="170" x2="580" y2="170"/><line x1="0" y1="200" x2="580" y2="200"/>
-            </g>
-            <path id="ev-area" d="M0 200 L580 200 Z" fill="rgba(217,71,43,.18)"/>
-            <path id="ev-line" d="M0 120" fill="none" stroke="var(--brique)" stroke-width="3"/>
-          </svg>
-          <div class="xaxis" id="ev-axis"><span>début</span><span>maintenant</span></div>
-        </div>
+      <div class="sidefoot">
+        <span class="dot"></span>
+        <div class="sidefoot-tx"><b>Capteurs</b><span id="side-sync">—</span></div>
       </div>
+      <nav class="nav">
+        <a class="navitem on" href="index.html">
+          <span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></span>
+          <span class="navlbl">Dashboard</span>
+        </a>
+        <a class="navitem" href="plantes.html">
+          <span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c0-7 5-13 14-14 0 9-5 15-14 14z"/><path d="M9 17c3-3 5-6 7-9"/></svg></span>
+          <span class="navlbl">Plantes</span>
+        </a>
+        <a class="navitem accent" href="ar.html">
+          <span class="navicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/><rect x="9" y="9" width="6" height="6" rx="1.4"/></svg></span>
+          <span class="navlbl">Mode AR</span>
+        </a>
+      </nav>
+     </div>
+    </aside>
 
-      <!-- ========== RIGHT COLUMN ========== -->
-      <div class="col-right">
-        <div class="card conseil">
-          <div class="ic"><img src="img/mascotte.png" style="width:28px" alt=""></div>
-          <div class="tx"><b>Conseil du jour</b><p id="conseil">Chargement…</p></div>
-          <span class="round-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <main class="main">
+      <!-- ===================== BARRE DU HAUT ===================== -->
+      <header class="topbar">
+        <div class="title-wrap">
+          <h1 class="serif">Tableau de bord</h1>
+          <p class="title-sub">Santé du jardin connecté, en temps réel.</p>
         </div>
-
-        <div class="card masc">
-          <div class="m"><img src="img/mascotte.png" alt="Mascotte"></div>
-          <div class="bubble"><b id="masc-b">Tout va bien !</b><p id="masc-p">Garrigue et Rosée ont assez d'eau.</p></div>
-        </div>
-
-        <div class="card actions">
-          <div class="ah"><b>Mes actions</b><a href="#">Voir tout ›</a></div>
-          <div class="todo done"><span class="c"></span><span>Vérifier l'humidité du sol</span></div>
-          <div class="todo"><span class="c"></span><span>Regarder les cistes en AR</span></div>
-          <div class="todo"><span class="c"></span><span>Lire le conseil du jour</span></div>
-        </div>
-
-        <div class="card quick">
-          <b>Actions rapides</b>
-          <div class="qg">
-            <div class="qbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/></svg>Arroser</div>
-            <div class="qbtn on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21v-9M12 12C12 8.5 9.5 6 6 6c0 3.5 2.5 6 6 6zM12 11c0-3 2.2-5 5-5 0 3-2.2 5-5 5z"/></svg>Nourrir</div>
-            <div class="qbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/></svg>Interagir</div>
+        <div class="topbar-right">
+          <div class="date-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>
+            <span id="now">—</span>
+          </div>
+          <div class="bot" id="bot">
+            <button class="bot-launch" id="bot-avatar" aria-label="Ouvrir l'assistant du jardin">
+              <span class="bot-launch-av"><img src="img/mascotte.png" alt="Assistant du jardin"></span>
+              <span class="bot-launch-tx">Assistant</span>
+              <span class="bot-ping" id="bot-ping"></span>
+            </button>
+            <div class="bot-bubble" id="bot-bubble" hidden role="dialog" aria-label="Assistant du jardin">
+              <div class="bot-head">
+                <img src="img/mascotte.png" alt="" class="bot-face">
+                <b class="serif" id="masc-b">Bonjour</b>
+                <button class="bot-close" id="bot-close" aria-label="Fermer">×</button>
+              </div>
+              <p id="masc-p">Je surveille le jardin…</p>
+              <button class="bot-next" id="bot-next">Autre info</button>
+            </div>
           </div>
         </div>
+      </header>
 
-        <div class="card sol">
-          <div class="sh"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="#5aa9e6"><path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/></svg>État du sol</b><span class="badge" id="sol-badge">—</span></div>
-          <div class="track"><div class="cur" id="sol-cur"></div></div>
-          <div class="leg"><span>Sec</span><span class="mid">Idéal 5 – 25 %</span><span>Humide</span></div>
+      <!-- ===================== BENTO (tout tient sur une page sur desktop) ===================== -->
+      <div class="board">
+
+        <!-- 1) CARROUSEL décoratif : donne un visuel fort et mène aux plantes / AR. -->
+        <div class="carousel" id="carousel">
+          <div class="cslides" id="cslides">
+            <a class="cslide s-cistes" href="plantes.html">
+              <svg class="cslide-deco" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="currentColor">
+                  <path d="M60 40c18 6 24 26 10 40-14-2-22-20-10-40z"/>
+                  <path d="M120 150c-16 4-30-8-26-24 14-4 28 8 26 24z"/>
+                  <circle cx="250" cy="110" r="20"/><circle cx="250" cy="110" r="9" fill="#2a1420"/>
+                  <path d="M250 70c6 10 6 20 0 28-6-8-6-18 0-28zM250 150c6-10 6-20 0-28-6 8-6 18 0 28zM210 110c10-6 20-6 28 0-8 6-18 6-28 0zM290 110c-10-6-20-6-28 0 8 6 18 6 28 0z"/>
+                  <path d="M330 60c14 2 22 16 14 28-12 0-20-14-14-28z"/>
+                  <path d="M180 60c-10 8-24 6-28-6 8-10 24-6 28 6z"/>
+                  <path d="M110 90c8-12 24-12 32 0-8 12-24 12-32 0z"/>
+                  <path d="M300 170c10-4 22 2 22 14-10 4-22-2-22-14z"/>
+                </g>
+              </svg>
+              <div class="cslide-tx">
+                <b class="serif">Nos<br>cistes</b>
+                <span>Zone T05 · Sud-est · <span id="car-maj">en direct</span></span>
+              </div>
+              <span class="cslide-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </a>
+
+            <a class="cslide s-ar" href="ar.html">
+              <svg class="cslide-deco" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="3">
+                  <rect x="150" y="70" width="90" height="90" rx="12"/>
+                  <path d="M60 70V50a8 8 0 0 1 8-8h22M330 70V50a8 8 0 0 0-8-8h-22M60 160v20a8 8 0 0 0 8 8h22M330 160v20a8 8 0 0 1-8 8h-22"/>
+                </g>
+              </svg>
+              <div class="cslide-tx">
+                <b class="serif">Mode<br>AR</b>
+                <span>Vois tes cistes en réalité augmentée</span>
+              </div>
+              <span class="cslide-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </a>
+
+            <a class="cslide s-stat" href="plantes.html">
+              <svg class="cslide-deco" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="currentColor">
+                  <rect x="60" y="120" width="26" height="60" rx="6"/><rect x="100" y="90" width="26" height="90" rx="6"/>
+                  <rect x="140" y="60" width="26" height="120" rx="6"/><rect x="180" y="100" width="26" height="80" rx="6"/>
+                  <circle cx="300" cy="110" r="46" fill="none" stroke="currentColor" stroke-width="14"/>
+                </g>
+              </svg>
+              <div class="cslide-tx">
+                <b class="serif"><span id="car-nb">—</span><br>plantes</b>
+                <span>3 zones suivies en direct</span>
+              </div>
+              <span class="cslide-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </a>
+          </div>
+          <div class="cdots" id="cdots"></div>
         </div>
 
-        <div class="card lien">
-          <div class="lh"><b>❤ Lien avec ta mascotte</b><span class="c">4 / 6</span></div>
-          <div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-        </div>
+        <!-- 2) KPIs -->
+        <section class="kpis">
+          <article class="kpi kpi-primary">
+            <div class="kpi-top"><span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><span class="kpi-name">Humidité du sol</span></div>
+            <div class="kpi-mid">
+              <div class="kpi-val"><span id="k-hum">—</span><i>%</i></div>
+              <svg class="spark" id="sp-hum" viewBox="0 0 120 42" preserveAspectRatio="none"><path class="spark-area"/><path class="spark-line"/></svg>
+            </div>
+            <div class="kpi-foot"><span class="kpi-trend" id="k-hum-tr">—</span><span class="kpi-note">idéal 5–25 %</span></div>
+          </article>
+
+          <article class="kpi">
+            <div class="kpi-top"><span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v6"/></svg></span><span class="kpi-name">Température du sol</span></div>
+            <div class="kpi-mid">
+              <div class="kpi-val"><span id="k-temp">—</span><i>°C</i></div>
+              <svg class="spark" id="sp-temp" viewBox="0 0 120 42" preserveAspectRatio="none"><path class="spark-area"/><path class="spark-line"/></svg>
+            </div>
+            <div class="kpi-foot"><span class="kpi-trend" id="k-temp-tr">—</span><span class="kpi-note">sur 24 h</span></div>
+          </article>
+
+          <article class="kpi">
+            <div class="kpi-top"><span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span class="kpi-name">Conductivité</span></div>
+            <div class="kpi-mid">
+              <div class="kpi-val"><span id="k-ec">—</span><i>mS/cm</i></div>
+              <svg class="spark" id="sp-ec" viewBox="0 0 120 42" preserveAspectRatio="none"><path class="spark-area"/><path class="spark-line"/></svg>
+            </div>
+            <div class="kpi-foot"><span class="kpi-trend" id="k-ec-tr">—</span><span class="kpi-note">nutriments</span></div>
+          </article>
+
+          <article class="kpi kpi-etat">
+            <div class="kpi-top"><span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="kpi-name">État du jardin</span></div>
+            <div class="kpi-mid">
+              <div class="kpi-val"><span id="k-ok">—</span><i>OK</i></div>
+              <div class="kpi-ring" id="k-ring"></div>
+            </div>
+            <div class="kpi-foot"><span class="kpi-trend" id="k-etat-tr">—</span><span class="kpi-note" id="k-etat-note">plantes</span></div>
+          </article>
+        </section>
+
+        <!-- 3) GRAPHE + DONUT -->
+        <section class="mid">
+          <div class="panel chart-card">
+            <div class="panel-head">
+              <div>
+                <h2 class="serif">Évolution du sol</h2>
+                <p class="panel-sub" id="ev-sub">moyenne du jardin</p>
+              </div>
+              <div class="head-tools">
+                <div class="seg" id="ev-metric">
+                  <span class="s on" data-m="soil_moisture">Humidité</span>
+                  <span class="s" data-m="soil_temperature">Temp.</span>
+                </div>
+                <div class="periods" id="ev-periods">
+                  <span class="p on" data-h="24">24 h</span>
+                  <span class="p" data-h="168">7 j</span>
+                  <span class="p" data-h="720">30 j</span>
+                </div>
+              </div>
+            </div>
+            <div class="chart">
+              <svg viewBox="0 0 600 240" width="100%" height="100%" preserveAspectRatio="none">
+                <g stroke="rgba(255,255,255,.07)" stroke-width="1">
+                  <line x1="0" y1="40" x2="600" y2="40"/><line x1="0" y1="100" x2="600" y2="100"/>
+                  <line x1="0" y1="160" x2="600" y2="160"/><line x1="0" y1="215" x2="600" y2="215"/>
+                </g>
+                <path id="ev-area" d="M0 215 L600 215 Z" fill="url(#evfill)"/>
+                <path id="ev-line" d="M0 120" fill="none" stroke="var(--orange)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                <circle id="ev-dot" r="4.5" fill="var(--orange)" stroke="#fff" stroke-width="2" cx="0" cy="215" style="opacity:0"/>
+                <defs><linearGradient id="evfill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--orange)" stop-opacity=".32"/>
+                  <stop offset="100%" stop-color="var(--orange)" stop-opacity="0"/>
+                </linearGradient></defs>
+              </svg>
+            </div>
+            <div class="xaxis" id="ev-axis"><span>début</span><span class="ev-minmax" id="ev-mm">—</span><span>maintenant</span></div>
+          </div>
+
+          <div class="panel donut-card tint-beige">
+            <div class="panel-head"><h2 class="serif">Plantes par état</h2></div>
+            <div class="donut-wrap">
+              <div class="donut-g" id="pie"></div>
+              <div class="donut-c"><b id="pie-total">—</b><span>plantes</span></div>
+            </div>
+            <ul class="legend" id="pie-legend"></ul>
+          </div>
+        </section>
+
+        <!-- 4) ZONES (+ alerte repliée) + MÉTÉO en un seul rectangle -->
+        <section class="bot">
+          <div class="panel table-card">
+            <div class="panel-head"><h2 class="serif">Zones du jardin</h2><a class="panel-link" href="plantes.html">Voir les plantes →</a></div>
+            <div class="tbl" id="zones">
+              <div class="tbl-head"><span>Sonde</span><span>Plantes</span><span>Humidité</span><span>Temp.</span><span>État</span></div>
+              <div class="tbl-body" id="zones-body"></div>
+            </div>
+            <div class="alert-line" id="alert-line"></div>
+          </div>
+
+          <div class="panel weather">
+            <div class="panel-head">
+              <div class="wx-title"><span class="wx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14a5 5 0 0 1 1-9.9A6 6 0 0 1 18.5 6 4 4 0 0 1 18 14"/></svg></span>
+                <div><h2 class="serif">Station météo</h2><p class="panel-sub">Donnée secondaire (bonus)</p></div>
+              </div>
+              <span class="tag tag-bonus"><span id="meteo-maj">—</span></span>
+            </div>
+            <div class="wx-body">
+              <div class="wx-hero tint-beige">
+                <div class="wx-hero-temp"><span id="wx-temp">—</span><i>°C</i></div>
+                <div class="wx-hero-tx"><b id="wx-cond">—</b><span>Air · <span id="wx-humair">—</span> %</span></div>
+              </div>
+              <div class="wx-grid" id="wx-grid"></div>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
+
+      <section id="meteo-sec" hidden></section>
+    </main>
   </div>
 
   <script src="commun.js"></script>

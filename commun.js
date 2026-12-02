@@ -29,16 +29,39 @@ function photoDe(code) {
 
 // --- Aller chercher des données dans l'API ---
 
+// --- File d'attente : on ne lance PAS trop de requêtes en même temps ---
+// L'API du jardin limite le débit : si on envoie 12 requêtes d'un coup, elle
+// répond 429 (Too Many Requests) et le dashboard plante. On limite donc à 3
+// requêtes simultanées, et on réessaie en cas de 429 (petite pause qui augmente).
+let _actifs = 0;
+const _file = [];
+function _attendrePlace() {
+  if (_actifs < 3) return Promise.resolve();
+  return new Promise((resoudre) => _file.push(resoudre));
+}
+function _libererPlace() {
+  _actifs--;
+  const suivant = _file.shift();
+  if (suivant) suivant();
+}
+const _pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
 // "async" = cette fonction fait quelque chose qui prend un peu de temps (attendre l'API).
 async function lireApi(chemin) {
-  // On envoie la demande à l'API et on ATTEND la réponse ("await").
-  const reponse = await fetch(API + chemin);
-  // Si l'API a renvoyé une erreur (adresse fausse, etc.), on arrête et on prévient.
-  if (!reponse.ok) throw new Error(chemin + ' a répondu ' + reponse.status);
-  // La réponse est du texte JSON : on le transforme en objet utilisable.
-  const json = await reponse.json();
-  // On renvoie seulement la partie "data" (le reste ne nous sert pas).
-  return json.data;
+  await _attendrePlace();
+  _actifs++;
+  try {
+    for (let essai = 0; ; essai++) {
+      const reponse = await fetch(API + chemin);
+      // Trop de requêtes : on patiente puis on réessaie (jusqu'à 4 fois).
+      if (reponse.status === 429 && essai < 4) { await _pause(500 * (essai + 1)); continue; }
+      if (!reponse.ok) throw new Error(chemin + ' a répondu ' + reponse.status);
+      const json = await reponse.json();
+      return json.data;
+    }
+  } finally {
+    _libererPlace();
+  }
 }
 
 // Récupère la fiche complète de PLUSIEURS plantes en même temps.
@@ -81,28 +104,39 @@ const ICONE_GOUTTE = '<svg viewBox="0 0 24 24" fill="#5aa9e6"><path d="M12 2s7 8
 const ICONE_TEMP = '<svg viewBox="0 0 24 24" fill="none" stroke="#e85a28" stroke-width="2.4"><path d="M12 3v10"/><circle cx="12" cy="17" r="3"/></svg>';
 
 // --- Fabriquer la carte d'une plante ---
-// Cette fonction est PARTAGÉE : le dashboard ET le panneau du mode AR l'utilisent.
+// Cette fonction est PARTAGÉE : le dashboard ET le panneau du mode AR l'utilisent
+// (comme ça il n'y a qu'un seul style de carte à maintenir).
 function creerCarte(plant) {
   // On récupère l'état du sol (ok/sec/humide). "|| {}" évite une erreur s'il est absent.
   const sol = plant.soil_status || {};
-  // On cherche la mesure d'humidité parmi les dernières mesures de la plante.
+  // On cherche l'humidité et la température parmi les dernières mesures de la plante.
   const hum = plant.latest.find((m) => m.sensor === 'soil_moisture');
-  // Pareil pour la température.
   const temp = plant.latest.find((m) => m.sensor === 'soil_temperature');
-  // Les infos de l'espèce (nom commun, nom latin, variété).
+  // Le nom latin de l'espèce (ex. "Cistus creticus 'Bali'").
   const sp = plant.species || {};
-  // On construit la ligne "espèce" : nom commun + nom latin en italique + variété.
-  const meta = (sp.common_name || '') +
-    (sp.scientific_name ? '<br><i>' + sp.scientific_name + '</i>' : '') +
-    (sp.cultivar ? " '" + sp.cultivar + "'" : '');
+  const latin = sp.display_name || sp.scientific_name || sp.common_name || '';
+  // La vraie photo Wikimedia de l'API (repli sur une image locale si absente).
+  const photo = (sp.photo && sp.photo.thumbnails && (sp.photo.thumbnails['320'] || sp.photo.file_url)) || photoDe(plant.code);
 
-  // On crée une rangée plante (même format que le dashboard, pour un seul style.css).
+  // "classe d'état" : sert à colorer la pastille (vert = ok, orange = sec, bleu = humide).
+  const classeEtat = 'state-' + (sol.state || 'unknown');
+
+  // On crée la carte plante (photo en haut + infos en bas), stylée dans style.css.
   const el = document.createElement('div');
-  el.className = 'plant';
+  el.className = 'pcard';
   el.innerHTML = `
-    <div class="av"><img src="${photoDe(plant.code)}" alt="${plant.name}" loading="lazy"></div>
-    <div class="nm"><b>${plant.name}</b><span>${plant.code} · Sol ${sol.label ?? '?'}</span></div>
-    <div class="mini"><span class="pill">${formateMesure(hum)}</span><span class="pill">${formateMesure(temp)}</span></div>
+    <div class="pcard-top">
+      <span class="pchip ${classeEtat}">Sol ${sol.label ?? '?'}</span>
+      <img class="pcard-photo" src="${photo}" alt="${plant.name}" loading="lazy">
+    </div>
+    <div class="pcard-body">
+      <div class="nm">${plant.name}</div>
+      <div class="sci">${latin}</div>
+      <div class="chips">
+        <span class="chip">${icone('soil_moisture')}${formateMesure(hum)}</span>
+        <span class="chip">${icone('soil_temperature')}${formateMesure(temp)}</span>
+      </div>
+    </div>
   `;
   return el;
 }
