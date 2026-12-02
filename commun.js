@@ -26,6 +26,8 @@ const MENU = [
     svg: '<circle cx="12" cy="10" r="2.4"/><path d="M12 7.6C11 5 9 4 7.5 5S6.4 8.6 9.6 10M14.4 10c3.2-1.4 3.5-4 2.1-5S13 5 12 7.6M9.6 10c-3 1.2-3.4 3.9-2 4.9s3.4.2 4.4-2.5M12 12.4c1 2.7 3 3.5 4.4 2.5s1-3.7-2-4.9M12 13v8"/>' },
   { id: 'ar', href: 'ar.html', label: 'Mode AR', classe: 'mi-ar',
     svg: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="m12 7 4 2.3v4.6L12 16l-4-2.1V9.3z"/><path d="m8 9.3 4 2.2 4-2.2M12 11.5V16"/>' },
+  { id: 'assistant', href: 'assistant.html', label: 'Pépin',
+    svg: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M15 11h.01M9.5 14.5a3.5 3.5 0 0 0 5 0"/>' },
   { id: 'evolution', href: 'index.html#evolution', label: 'Évolution',
     svg: '<path d="M4 19h16"/><path d="m5 15 4-5 4 3 6-7"/>' },
 ];
@@ -51,6 +53,106 @@ function afficherMenu() {
 }
 afficherMenu();
 
+// --- Le confort de lecture (accessibilité) ---
+// Un bouton "Affichage" ouvre un petit panneau avec 4 réglages + la lecture à voix haute.
+// Les choix sont gardés dans le navigateur et posés sur <html> (data-theme, data-texte...),
+// le CSS fait le reste. Une petite ligne dans le <head> de chaque page les remet AVANT
+// l'affichage, pour éviter un "flash" de la mauvaise couleur.
+const REGLAGES = [
+  { cle: 'theme',     on: 'clair', label: 'Mode clair',              aide: 'Fond crème, texte foncé' },
+  { cle: 'texte',     on: 'grand', label: 'Grand texte',             aide: 'Tout est agrandi' },
+  { cle: 'contraste', on: 'fort',  label: 'Contraste renforcé',      aide: 'Textes plus nets, bords marqués' },
+  { cle: 'anim',      on: 'non',   label: 'Réduire les animations', aide: 'Plus de mouvements automatiques' },
+];
+const reglage = (cle) => localStorage.getItem('confort-' + cle) || '';
+function appliquerReglages() {
+  for (const r of REGLAGES) {
+    if (reglage(r.cle)) document.documentElement.dataset[r.cle] = reglage(r.cle);
+    else delete document.documentElement.dataset[r.cle];
+  }
+  // En grand texte, le tableau de bord n'a plus à tenir sur un seul écran : la page défile.
+  document.body.classList.toggle('sans-ecran-unique', reglage('texte') === 'grand');
+}
+
+// Lit un texte à voix haute (voix française du téléphone / de l'ordinateur).
+function lireAVoixHaute(texte) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const voix = new SpeechSynthesisUtterance(texte);
+  voix.lang = 'fr-FR';
+  voix.rate = 0.95;
+  speechSynthesis.speak(voix);
+}
+// Chaque page peut dire ce qu'il faut lire (window.resumeVocal) ; sinon on lit le titre et le sous-titre.
+function resumeDeLaPage() {
+  if (window.resumeVocal) return window.resumeVocal();
+  const h1 = document.querySelector('h1')?.textContent || document.title;
+  const sous = document.querySelector('.sub')?.textContent || '';
+  return h1 + '. ' + sous;
+}
+
+function afficherConfort() {
+  const bouton = document.createElement('button');
+  bouton.type = 'button';
+  bouton.className = 'b-confort';
+  bouton.setAttribute('aria-expanded', 'false');
+  bouton.setAttribute('aria-controls', 'confort');
+  bouton.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5c4.5 1.3 9.5 1.3 14 0M12 10v4.5M9 21l3-6.5 3 6.5"/></svg><span>Affichage</span>`;
+
+  const panneauC = document.createElement('div');
+  panneauC.className = 'confort';
+  panneauC.id = 'confort';
+  panneauC.setAttribute('role', 'dialog');
+  panneauC.setAttribute('aria-label', "Réglages d'affichage");
+  panneauC.hidden = true;
+  panneauC.innerHTML = `<p class="confort-t">Affichage</p>` + REGLAGES.map((r) => `
+    <button type="button" class="interrupteur" role="switch" data-cle="${r.cle}" aria-checked="${reglage(r.cle) === r.on}">
+      <span><b>${r.label}</b><small>${r.aide}</small></span><i aria-hidden="true"></i>
+    </button>`).join('') + `
+    <button type="button" class="btn-ar ecouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Écouter la page</button>`;
+
+  // Allumer / éteindre un réglage.
+  panneauC.querySelectorAll('.interrupteur').forEach((b) => b.addEventListener('click', () => {
+    const r = REGLAGES.find((x) => x.cle === b.dataset.cle);
+    const actif = reglage(r.cle) === r.on;
+    if (actif) localStorage.removeItem('confort-' + r.cle); else localStorage.setItem('confort-' + r.cle, r.on);
+    b.setAttribute('aria-checked', !actif);
+    appliquerReglages();
+    document.dispatchEvent(new Event('confort-maj'));   // les pages peuvent réagir (ex. le carrousel)
+  }));
+  panneauC.querySelector('.ecouter').addEventListener('click', () => lireAVoixHaute(resumeDeLaPage()));
+  if (!('speechSynthesis' in window)) panneauC.querySelector('.ecouter').hidden = true;
+
+  // Ouvrir / fermer le panneau (Échap ou clic ailleurs le ferme aussi).
+  const ouvrir = (oui) => {
+    panneauC.hidden = !oui;
+    bouton.setAttribute('aria-expanded', oui);
+    if (oui) panneauC.querySelector('button').focus();
+  };
+  bouton.addEventListener('click', () => ouvrir(panneauC.hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panneauC.hidden) { ouvrir(false); bouton.focus(); } });
+  document.addEventListener('click', (e) => { if (!panneauC.hidden && !panneauC.contains(e.target) && !bouton.contains(e.target)) ouvrir(false); });
+
+  document.body.append(bouton, panneauC);
+}
+
+// Un lien "Aller au contenu" (le 1er élément atteint avec la touche Tab) pour sauter le menu.
+function lienEvitement() {
+  const cible = document.querySelector('main') || document.querySelector('#ar');
+  if (!cible) return;
+  cible.id ||= 'contenu';
+  cible.setAttribute('tabindex', '-1');
+  const a = document.createElement('a');
+  a.className = 'evitement';
+  a.href = '#' + cible.id;
+  a.textContent = 'Aller au contenu';
+  document.body.prepend(a);
+}
+
+appliquerReglages();
+afficherConfort();
+lienEvitement();
+
 // --- Les photos des plantes ---
 
 // Un dictionnaire : à chaque code de plante on associe une image.
@@ -60,6 +162,12 @@ const PHOTOS = { 'CIS-08': 'img/cistus_magenta.png', 'CIS-09': 'img/cistus_pink.
 // Le "|| 'img/garrigue.jpg'" = si le code n'est pas dans la liste, on met une photo par défaut.
 function photoDe(code) {
   return PHOTOS[code] || 'img/cistus_pink.png';
+}
+
+// La fleur DÉTOURÉE (fond transparent) de chaque espèce du jardin, rangée dans img/fleurs/.
+// (Photos Wikimedia Commons détourées : le crédit reste affiché sur les fiches.)
+function fleurDe(slug) {
+  return 'img/fleurs/' + slug + '.png';
 }
 
 // --- Aller chercher des données dans l'API ---
@@ -90,6 +198,61 @@ async function lireEspeces() {
   for (const e of especes) e.plant_count = plants.filter((p) => p.species?.slug === e.slug).length;
   return especes;
 }
+
+// --- Petites fonctions de calcul (partagées par toutes les pages) ---
+
+// Fait la MOYENNE d'une mesure (ex. humidité) sur toutes nos plantes.
+function moyenne(plants, sensor){
+  const v = plants.map(p=>p.latest.find(m=>m.sensor===sensor))  // la dernière mesure de ce type
+    .filter(m=>m&&m.v!=null)                                     // seulement celles qui ont une valeur
+    .map(m=>m.v);                                                // on garde le nombre
+  return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null;     // somme / nombre (ou null si rien)
+}
+
+// Met un nombre au format français (virgule) avec d chiffres après la virgule.
+function fmt(x,d=1){ return x==null ? '—' : x.toLocaleString('fr-FR',{maximumFractionDigits:d}); }
+
+// Dit depuis combien de temps date la mesure la plus récente ("il y a 7 min").
+function fraicheur(plants){
+  let r=0; for(const p of plants) for(const m of p.latest){const t=Date.parse(m.t); if(t>r)r=t;}
+  if(!r) return 'en direct';
+  const min=Math.round((Date.now()-r)/60000);
+  if(min<=1) return "il y a un instant";
+  if(min<60) return 'il y a '+min+' min';
+  return 'il y a '+Math.round(min/60)+' h';
+}
+
+// Donne l'état GLOBAL du sol à partir de l'état de chaque plante.
+function etatGlobal(plants){
+  const e=plants.map(p=>(p.soil_status||{}).state);
+  if(e.includes('dry')) return 'dry';   // au moins une plante a soif
+  if(e.includes('wet')) return 'wet';   // au moins une est trop arrosée
+  if(e.length && e.every(x=>x==='ok')) return 'ok';
+  return 'unknown';
+}
+function labelSol(etat){ return etat==='ok'?'Sol correct':etat==='dry'?'Sol sec':etat==='wet'?'Sol humide':'Sol inconnu'; }
+
+// Heure de Paris (l'API donne de l'UTC) : on ne dépend pas du réglage du téléphone.
+const PARIS = { timeZone:'Europe/Paris' };
+const heure = (t)=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',...PARIS});
+const jour  = (t)=>new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',...PARIS});
+
+// Les mois en toutes lettres (courts), pour la période de floraison.
+const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+
+// --- Les floraisons ---
+// Le mois actuel à Paris (1 = janvier ... 12 = décembre).
+function moisActuel() {
+  return +new Date().toLocaleDateString('fr-FR', { month: 'numeric', timeZone: 'Europe/Paris' });
+}
+// Est-ce que le mois m est dans la période de floraison {start_month, end_month} ?
+function enFleur(fl, m) {
+  if (!fl) return false;
+  return fl.start_month <= fl.end_month ? (m >= fl.start_month && m <= fl.end_month)
+                                        : (m >= fl.start_month || m <= fl.end_month);
+}
+// Combien de mois avant le début de la floraison ?
+function moisAvant(fl, m) { return (fl.start_month - m + 12) % 12; }
 
 // --- Afficher une mesure proprement ---
 

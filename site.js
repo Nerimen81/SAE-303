@@ -2,7 +2,7 @@
 // site.js
 // Ce fichier fait vivre le TABLEAU DE BORD (index.html) :
 // il va chercher les vraies données dans l'API et remplit la page avec.
-// Les fonctions lireApi, lirePlants, photoDe, formateMesure viennent de commun.js.
+// Les fonctions lireApi, lirePlants, photoDe, formateMesure, moyenne, fmt... viennent de commun.js.
 // ===================================================================
 
 // Petit raccourci : $('#truc') = document.querySelector('#truc').
@@ -16,48 +16,12 @@ let mesureGraph = 'soil_moisture';
 
 // Pour chaque mesure du graphique : son unité, ses décimales, sa couleur et l'écart minimum de l'axe.
 const INFO_MESURE = {
-  soil_moisture:    { unite: '%',     dec: 1, couleur: '#d9472b', ecart: 4 },
-  soil_temperature: { unite: '°C',    dec: 1, couleur: '#f6e7e3', ecart: 4 },
-  soil_EC:          { unite: 'mS/cm', dec: 2, couleur: '#b49aa8', ecart: 0.1 },
+  soil_moisture:    { unite: '%',     dec: 1, couleur: 'var(--brique)', ecart: 4 },
+  soil_temperature: { unite: '°C',    dec: 1, couleur: 'var(--ink)', ecart: 4 },
+  soil_EC:          { unite: 'mS/cm', dec: 2, couleur: 'var(--courbe-ec)', ecart: 0.1 },
 };
 
-// --- Petites fonctions de calcul ---
-
-// Fait la MOYENNE d'une mesure (ex. humidité) sur toutes nos plantes.
-function moyenne(plants, sensor){
-  const v = plants.map(p=>p.latest.find(m=>m.sensor===sensor))  // la dernière mesure de ce type
-    .filter(m=>m&&m.v!=null)                                     // seulement celles qui ont une valeur
-    .map(m=>m.v);                                                // on garde le nombre
-  return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null;     // somme / nombre (ou null si rien)
-}
-
-// Met un nombre au format français (virgule) avec d chiffres après la virgule.
-function fmt(x,d=1){ return x==null ? '—' : x.toLocaleString('fr-FR',{maximumFractionDigits:d}); }
-
-// Dit depuis combien de temps date la mesure la plus récente ("il y a 7 min").
-function fraicheur(plants){
-  let r=0; for(const p of plants) for(const m of p.latest){const t=Date.parse(m.t); if(t>r)r=t;}
-  if(!r) return 'en direct';
-  const min=Math.round((Date.now()-r)/60000);
-  if(min<=1) return "il y a un instant";
-  if(min<60) return 'il y a '+min+' min';
-  return 'il y a '+Math.round(min/60)+' h';
-}
-
-// Donne l'état GLOBAL du sol à partir de l'état de chaque plante.
-function etatGlobal(plants){
-  const e=plants.map(p=>(p.soil_status||{}).state);
-  if(e.includes('dry')) return 'dry';   // au moins une plante a soif
-  if(e.includes('wet')) return 'wet';   // au moins une est trop arrosée
-  if(e.length && e.every(x=>x==='ok')) return 'ok';
-  return 'unknown';
-}
-function labelSol(etat){ return etat==='ok'?'Sol correct':etat==='dry'?'Sol sec':etat==='wet'?'Sol humide':'Sol inconnu'; }
-
-// Heure de Paris (l'API donne de l'UTC) : on ne dépend pas du réglage du téléphone.
-const PARIS = { timeZone:'Europe/Paris' };
-const heure = (t)=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',...PARIS});
-const jour  = (t)=>new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',...PARIS});
+// (moyenne, fmt, fraicheur, etatGlobal, labelSol, heure, jour, MOIS sont dans commun.js)
 
 // --- Dessiner une courbe ---
 // À partir de points {t, v}, calcule la LIGNE et l'AIRE (en dessous) au format SVG.
@@ -132,6 +96,8 @@ function creerDots(){
 // Défilement automatique toutes les 5 secondes.
 function relancerAuto(){
   clearInterval(auto);
+  // "Réduire les animations" (panneau Affichage) : le carrousel ne défile plus tout seul.
+  if (document.documentElement.dataset.anim === 'non') return;
   auto = setInterval(()=>allerA(indexDiapo+1), 5000);
 }
 
@@ -188,16 +154,13 @@ function majCarrousel(tracker, plants){
   if(nouvelles || dotsEl.children.length!==diapos().length){ creerDots(); relancerAuto(); }
 }
 
-// Les mois en toutes lettres (courts), pour la période de floraison.
-const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 
 // Ajoute une diapo par ESPÈCE du jardin (toutes les fleurs), avec sa vraie photo.
-// Même mise en page que les cartes de nos cistes : fond fleuri + fleur ronde à droite.
+// Même mise en page que les cartes de nos cistes : fond fleuri + fleur détourée à droite.
 // La liste des espèces ne change pas : on ne la demande qu'une fois.
 let especesChargees = false;
-async function ajouterFleursDuJardin(){
-  if(especesChargees) return;
-  const especes = await lireEspeces();
+function ajouterFleursDuJardin(especes){
+  if(especesChargees || !especes.length) return;
   especesChargees = true;
   for(const e of especes){
     if(e.slug === 'cistus-creticus-bali') continue;   // nos cistes ont déjà leurs diapos
@@ -209,15 +172,14 @@ async function ajouterFleursDuJardin(){
     const couleur = (e.flower_colors||'').split(/[,;(]/)[0].trim();
     const photo = e.photo;
     s.innerHTML = `
-      ${photo ? `<img class="fleur rond" src="${photo.thumbnails?.['320']||photo.file_url}" alt="${photo.alt_text||e.common_name}" loading="lazy">` : ''}
+      <img class="fleur" src="${fleurDe(e.slug)}" alt="${e.common_name}" loading="lazy">
       <span class="kicker">Fleur du jardin · ${e.plant_count} plant${e.plant_count>1?'s':''}</span>
       <h3>${e.common_name}</h3>
-      <p class="meta"><i>${e.display_name}</i><br>${e.plant_type||''} · ${e.family||''}</p>
+      <p class="meta"><i>${e.display_name}</i></p>
       <div class="bas">
         ${floraison ? `<span class="badge">Floraison ${floraison}</span>` : ''}
         ${couleur ? `<span class="pill">${couleur}</span>` : ''}
       </div>
-      ${photo ? `<span class="credit">${photo.attribution||''}</span>` : ''}
       <a class="round-btn" href="plantes.html#${e.slug}" aria-label="Fiche ${e.common_name}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
     slides.append(s);
   }
@@ -255,9 +217,10 @@ function dessinerGraphique(){
   if(!t) return;
   $('#ev-area').setAttribute('d', t.area);
   $('#ev-line').setAttribute('d', t.line);
-  $('#ev-line').setAttribute('stroke', info.couleur);
-  $('#ev-s1').setAttribute('stop-color', info.couleur);
-  $('#ev-s2').setAttribute('stop-color', info.couleur);
+  // En style (et pas en attribut) : on peut utiliser les variables CSS, qui changent en mode clair.
+  $('#ev-line').style.stroke = info.couleur;
+  $('#ev-s1').style.stopColor = info.couleur;
+  $('#ev-s2').style.stopColor = info.couleur;
   $('#ev-ymax').textContent = fmt(t.max, info.dec)+' '+info.unite;
   $('#ev-ymin').textContent = fmt(t.min, info.dec)+' '+info.unite;
   // L'axe du bas : 5 repères répartis sur la période (heure sur 24 h, date sur 7 j / 30 j).
@@ -289,13 +252,20 @@ async function charger(){
     // Carte Humidité.
     $('#hum-val').innerHTML = `${fmt(h)}<i>%</i>`;
     $('#hum-badge').textContent = lab;
-    $('#hum-cap').textContent = `moyenne de ${plants.length} plante${plants.length>1?'s':''}`;
+    $('#hum-cap').textContent = etat==='ok' ? 'Idéal : pas besoin d\'arroser' : etat==='dry' ? 'Trop sec : arrose ce soir' : etat==='wet' ? 'Trop humide : attends' : 'moyenne de la zone';
 
     // Tuiles indicateurs.
     $('#k-temp').innerHTML = `${fmt(t)}<small>°C</small>`;
     $('#k-ec').innerHTML = `${fmt(ec,2)}<small>mS/cm</small>`;
+    // Sous chaque chiffre, ce qu'il VEUT DIRE (pour comprendre sans être jardinier).
+    $('#k-temp-l').textContent = t==null ? '—' : t<12 ? 'Frais : normal en hiver' : t>28 ? 'Chaud : arrose le soir' : 'Température idéale';
+    $('#k-ec-l').textContent = ec==null ? '—' : ec<0.5 ? 'Sol pauvre : parfait pour les cistes' : 'Sol riche en sels';
     // Jauge : 5 % -> 16 % de la piste, 25 % -> 82 % (sans sortir des bords).
     if(h!=null){ let pos=16+(h-5)/20*66; pos=Math.max(4,Math.min(96,pos)); $('#sol-cur').style.left=pos+'%'; }
+    // L'état en GROS, avec une couleur : vert = correct, orange = sec, bleu = humide (lisible de loin).
+    $('#sol-txt').textContent = lab.replace('Sol ','');
+    $('#sol-txt').className = 'kv etat e-'+etat;
+    $('#hum-badge').className = 'badge e-'+etat;
     if(dev){ $('#cap-sonde').textContent = dev.name || dev.device_id; $('#cap-sync').textContent = frais; }
 
     // Chiffres du graphique.
@@ -309,34 +279,51 @@ async function charger(){
 
     // 5) Le carrousel : nos cistes, puis toutes les fleurs du jardin.
     majCarrousel(tracker, plants);
-    ajouterFleursDuJardin().catch(()=>{});   // si ça échoue, on garde juste nos cistes
+    // Les espèces ne changent pas : on ne les demande qu'une fois (et si ça échoue, liste vide).
+    especesP ||= lireEspeces().catch(()=>[]);
+    const especes = await especesP;
+    ajouterFleursDuJardin(especes);
 
     // 6) Conseil du jour et mascotte selon l'état du sol.
+    //    La mascotte a plusieurs choses à dire : on les fait défiler dans sa bulle.
     if(etat==='dry'){
       const sec=plants.find(p=>(p.soil_status||{}).state==='dry');
-      $('#conseil').textContent = `Le sol est à ${fmt(h)} % : pense à arroser ${sec?sec.name:'ta plante'}.`;
-      $('#masc-b').textContent="J'ai un peu soif…"; $('#masc-p').textContent="Un petit coup d'eau serait bienvenu.";
+      paroles = [["J'ai un peu soif…", `Le sol est à ${fmt(h)} % : pense à arroser ${sec?sec.name:'ta plante'}.`]];
     } else if(etat==='wet'){
-      $('#conseil').textContent = `Le sol est à ${fmt(h)} % : laisse-le sécher avant d'arroser.`;
-      $('#masc-b').textContent="Un peu trop d'eau…"; $('#masc-p').textContent="On laisse respirer les racines.";
+      paroles = [["Un peu trop d'eau…", `Le sol est à ${fmt(h)} % : laisse-le sécher avant d'arroser.`]];
     } else {
-      $('#conseil').textContent = `Le sol est à ${fmt(h)} % : pas besoin d'arroser aujourd'hui.`;
-      $('#masc-b').textContent="Tout va bien\u00a0!"; $('#masc-p').textContent=plants.map(p=>p.name).join(' et ')+" ont assez d'eau.";
+      paroles = [["Tout va bien\u00a0!", `Le sol est à ${fmt(h)} % : ${plants.map(p=>p.name).join(' et ')} n'ont pas besoin d'eau aujourd'hui.`]];
     }
 
     // 7) Mini-courbe d'humidité sur 24 h.
+    let serieHum = [];
     if(device){
       const s=await lireApi(`/devices/${device}/measurements?metric=soil_moisture&from=-24h&interval=1h`);
+      serieHum = s.points||[];
       const tr=traces(s.points||[], 300, 92, 4, 6);
       if(tr) $('#hum-spark').innerHTML = `<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9472b" stop-opacity=".85"/><stop offset="1" stop-color="#d9472b" stop-opacity=".1"/></linearGradient></defs><path d="${tr.area}" fill="url(#sg)"/><path d="${tr.line}" fill="none" stroke="#f0633c" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
     }
 
-    // 8) Le grand graphique.
+    // 8) Les notifications (calculées dans notifs.js à partir de toutes ces données).
+    notifs = construireNotifs({ plants, especes, serieHum });
+    afficherNotifs();
+    // Le résumé lu à voix haute (bouton "Écouter la page" du panneau Affichage) : l'essentiel, en phrases.
+    window.resumeVocal = () => `Tableau de bord de ${plants.map(p=>p.name).join(' et ')}. `
+      + `Humidité du sol : ${fmt(h)} pour cent, ${lab.toLowerCase()}. ${$('#hum-cap').textContent}. `
+      + `Température du sol : ${fmt(t)} degrés. ${$('#k-temp-l').textContent}. `
+      + `${nbNonLues(notifs)} notification${nbNonLues(notifs)>1?'s':''} non lue${nbNonLues(notifs)>1?'s':''}. `
+      + notifs.slice(0,3).map(x=>x.titre).join('. ') + '.';
+    // Pépin reprend aussi les 2 notifs les plus utiles (hors état du sol, déjà dit) + une invitation.
+    for(const x of notifs.filter(x=>!/^sol-ok|^sec-|^humide-/.test(x.id)).slice(0,2)) paroles.push([x.titre, x.texte]);
+    paroles.push(['Une question\u00a0?', `Clique sur moi pour parler à ${MASCOTTE}.`]);
+    if(!bulleLancee){ bulleLancee=true; direSuivant(); setInterval(direSuivant, 6000); }
+
+    // 9) Le grand graphique.
     await majEvolution();
     $('#cap-etat').textContent = 'En ligne';
   }catch(e){
     // Si l'API ne répond pas, on le dit au lieu d'un écran vide.
-    $('#conseil').textContent = 'Données indisponibles pour le moment.';
+    $('#masc-p').textContent = 'Données indisponibles pour le moment.';
     $('#cap-etat').textContent = 'Hors ligne';
     console.warn('Chargement impossible :', e.message);
   }
@@ -359,19 +346,51 @@ $('#ev-stats').addEventListener('click', ev=>{
   dessinerGraphique();
 });
 
-// "Mes actions" : cocher / décocher, et le compteur suit.
-function majActions(){
-  const faites=document.querySelectorAll('.todo.done').length, total=document.querySelectorAll('.todo').length;
-  $('#act-c').textContent = faites+' / '+total;
+// "Ton parcours du jour" : chaque étape se coche TOUTE SEULE quand elle est faite
+// (on le sait grâce au navigateur : AR ouverte aujourd'hui, question posée à Pépin, notifs lues).
+function majParcours(){
+  const auj = new Date().toISOString().slice(0,10);
+  $('#et-notifs').classList.toggle('faite', notifs.length>0 && nbNonLues(notifs)===0);
+  $('#et-ar').classList.toggle('faite', localStorage.getItem('ar-vu')===auj);
+  $('#et-pepin').classList.toggle('faite', localStorage.getItem('pepin-vu')===auj);
+  const faites = document.querySelectorAll('.etape.faite').length, total = document.querySelectorAll('.etape').length;
+  $('#parcours-c').textContent = faites+' / '+total;
+  $('#parcours-barre').style.width = (faites/total*100)+'%';
 }
-document.querySelectorAll('.todo').forEach(t=>t.addEventListener('click',()=>{ t.classList.toggle('done'); majActions(); }));
-// "Actions rapides" : un bouton actif à la fois + un petit message.
-document.querySelectorAll('.qbtn').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.qbtn').forEach(x=>x.classList.remove('on')); b.classList.add('on');
-  $('#retour-action').textContent = b.dataset.msg;
-}));
-majActions();
+document.addEventListener('notifs-maj', majParcours);
+
+// --- La bulle de la mascotte : elle "parle" (une phrase toutes les 6 secondes) ---
+let paroles = [], indexParole = -1, bulleLancee = false;
+function direSuivant(){
+  if(!paroles.length) return;
+  indexParole = (indexParole+1) % paroles.length;
+  const [titre, texte] = paroles[indexParole];
+  const bulle = $('.masc .bubble');
+  bulle.classList.remove('parle'); void bulle.offsetWidth;   // relance l'animation "pop"
+  bulle.classList.add('parle');
+  $('#masc-b').textContent = titre;
+  $('#masc-p').textContent = texte;
+}
+
+// --- Les notifications reçues ---
+let notifs = [], especesP = null;
+function afficherNotifs(){
+  // Sur le tableau de bord, on montre les 2 premières (les plus importantes).
+  $('#notifs-dash').replaceChildren(...notifs.slice(0,2).map(elementNotif));
+  majPastilles();
+  majParcours();
+}
+// Le nombre de notifs non lues, sur la cloche et dans le titre de la carte.
+function majPastilles(){
+  const k = nbNonLues(notifs);
+  for(const id of ['#cloche-n','#notif-n']){ $(id).textContent = k; $(id).hidden = k===0; }
+}
+document.addEventListener('notifs-maj', majPastilles);
 
 // On charge les données tout de suite, puis toutes les 60 secondes.
+majParcours();
 charger();
 setInterval(charger, 60*1000);
+
+// Si on change les réglages d'affichage, le carrousel s'arrête (ou repart) tout de suite.
+document.addEventListener('confort-maj', relancerAuto);

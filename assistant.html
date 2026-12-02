@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cistea · Pépin, ton assistant</title>
+<link rel="stylesheet" href="style.css" />
+<!-- Remet tout de suite les réglages d'affichage choisis (mode clair, grand texte...) : pas de flash. -->
+<script>for(const k of ['theme','texte','contraste','anim']){const v=localStorage.getItem('confort-'+k);if(v)document.documentElement.dataset[k]=v;}</script>
+</head>
+<body data-page="assistant" class="page-dash">
+  <!-- Le menu est ajouté ici par commun.js. -->
+
+  <div class="page">
+    <div class="decor"></div>
+
+    <main class="wrap">
+      <header class="top">
+        <div>
+          <h1>Pépin</h1>
+          <p class="sub">Ton assistant de jardin : pose-lui une question, il répond avec les mesures en direct.</p>
+        </div>
+        <div class="top-r">
+          <a class="btn-ar" href="ar.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>
+            Voir en réalité augmentée
+          </a>
+        </div>
+      </header>
+
+      <div class="grid dash assist">
+        <!-- 1. Le personnage -->
+        <section class="card perso s3">
+          <div class="scene-perso">
+            <div class="halo" id="halo"></div>
+            <div class="m vivant" id="perso"><img src="img/mascotte.png" alt="Pépin, la mascotte Cistea"></div>
+          </div>
+          <h2 class="serif">Pépin</h2>
+          <p class="humeur">Humeur : <b id="humeur">…</b></p>
+          <div class="perso-stats">
+            <div><span class="legende">Humidité</span><b id="p-hum">—</b></div>
+            <div><span class="legende">Sol</span><b id="p-sol">—</b></div>
+            <div><span class="legende">Temp.</span><b id="p-temp">—</b></div>
+          </div>
+          <div class="lien-m">
+            <div class="titre-carte"><b>❤ Lien avec Pépin</b><span class="legende" id="lien-c">0 / 6</span></div>
+            <div class="seg" id="lien-seg"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="legende" style="margin-top:6px">Pose des questions et lis tes notifs pour le faire grandir.</p>
+          </div>
+          <!-- Raccourcis : les endroits où l'on va le plus souvent -->
+          <div class="raccourcis">
+            <a href="plantes.html">Mes cistes</a>
+            <a href="index.html#evolution">Évolution</a>
+            <a href="ar.html">Mode AR</a>
+          </div>
+          <button class="btn-ar jouer" id="jouer" type="button">Jouer : devine la fleur</button>
+        </section>
+
+        <!-- 2. La discussion -->
+        <section class="card chat s5">
+          <div class="titre-carte"><b><span class="en-ligne"></span>Discussion avec Pépin</b><button class="lien" id="effacer">Effacer</button></div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="suggestions" id="suggestions"></div>
+          <form class="saisie" id="saisie">
+            <input id="question" type="text" placeholder="Écris ta question… (ex. « dois-je arroser ? »)" autocomplete="off" aria-label="Ta question">
+            <button class="round-btn" type="submit" aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+        </section>
+
+        <!-- 3. Toutes les notifications -->
+        <section class="card notifs-carte s4" id="notifs">
+          <div class="titre-carte"><b>Notifications <span class="pastille" id="notif-n" hidden></span></b><button class="lien" id="tout-lu">Tout marquer lu</button></div>
+          <div class="liste-notifs defile" id="notifs-liste"><p class="vide">Chargement…</p></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="commun.js"></script>
+  <script src="notifs.js"></script>
+  <script src="assistant.js"></script>
+</body>
+</html>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Cistea · Mon Jardin — Tableau de bord</title>
 <link rel="stylesheet" href="style.css" />
+<!-- Remet tout de suite les réglages d'affichage choisis (mode clair, grand texte...) : pas de flash. -->
+<script>for(const k of ['theme','texte','contraste','anim']){const v=localStorage.getItem('confort-'+k);if(v)document.documentElement.dataset[k]=v;}</script>
 </head>
 <body data-page="accueil" class="page-dash">
   <!-- Le menu est ajouté ici par commun.js (le même sur toutes les pages). -->
@@ -21,6 +23,11 @@
         </div>
         <div class="top-r">
           <span class="now" id="now"></span>
+          <!-- La cloche : nombre de notifications non lues -->
+          <a class="cloche" href="assistant.html#notifs" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+            <span class="pastille" id="cloche-n" hidden></span>
+          </a>
           <a class="btn-ar" href="ar.html">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>
             Voir en réalité augmentée
@@ -35,14 +42,11 @@
 
         <!-- 1. Est-ce que tout va bien ? (mascotte + conseil) -->
         <section class="card masc s3">
-          <div class="haut">
-            <div class="m"><img src="img/mascotte.png" alt="Mascotte Cistea"></div>
+          <a class="haut" href="assistant.html" title="Parler à Pépin">
+            <div class="m vivant"><img src="img/mascotte.png" alt="Pépin, la mascotte Cistea"></div>
             <div class="bubble"><b id="masc-b">Tout va bien&nbsp;!</b><p id="masc-p">Chargement…</p></div>
-          </div>
-          <div class="conseil">
-            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/></svg></span>
-            <div><b>Conseil du jour</b><p id="conseil">Chargement…</p></div>
-          </div>
+          </a>
+          <p class="legende parler">Clique sur moi pour discuter ›</p>
         </section>
 
         <!-- 2. Humidité du sol : LA mesure la plus importante -->
@@ -56,7 +60,7 @@
             <div class="cap" id="hum-cap">moyenne de la zone</div>
           </div>
           <div class="spark-zone">
-            <svg class="spark" id="hum-spark" viewBox="0 0 300 92" preserveAspectRatio="none"></svg>
+            <svg class="spark" id="hum-spark" aria-hidden="true" viewBox="0 0 300 92" preserveAspectRatio="none"></svg>
             <span class="legende">24 h</span>
           </div>
         </section>
@@ -65,15 +69,16 @@
         <section class="card kpi s2">
           <div class="kh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></span>Température</div>
           <div class="kv" id="k-temp">—</div>
-          <div class="legende">du sol, moyenne</div>
+          <div class="legende" id="k-temp-l">du sol, moyenne</div>
         </section>
         <section class="card kpi s2">
           <div class="kh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>Conductivité</div>
           <div class="kv" id="k-ec">—</div>
-          <div class="legende">sels minéraux</div>
+          <div class="legende" id="k-ec-l">sels minéraux</div>
         </section>
         <section class="card kpi s2 sol">
           <div class="kh"><span class="ic"><svg viewBox="0 0 24 24" fill="#5aa9e6"><path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/></svg></span>État du sol</div>
+          <div class="kv etat" id="sol-txt">—</div>
           <div class="track"><div class="cur" id="sol-cur"></div></div>
           <div class="leg"><span>Sec</span><span class="mid">5 – 25 %</span><span>Humide</span></div>
         </section>
@@ -108,15 +113,15 @@
           <!-- Cliquer sur une des 3 mesures change la courbe affichée -->
           <div class="evo-stats" id="ev-stats">
             <button class="es on" data-m="soil_moisture"><div class="h"><span class="d" style="background:var(--brique)"></span>Humidité</div><div class="n" id="ev-hum">—</div><div class="mm" id="ev-hum-mm">—</div></button>
-            <button class="es" data-m="soil_temperature"><div class="h"><span class="d" style="background:#f6e7e3"></span>Température</div><div class="n" id="ev-temp">—</div><div class="mm" id="ev-temp-mm">—</div></button>
-            <button class="es" data-m="soil_EC"><div class="h"><span class="d" style="background:var(--mauve)"></span>Conductivité</div><div class="n" id="ev-ec">—</div><div class="mm" id="ev-ec-mm">—</div></button>
+            <button class="es" data-m="soil_temperature"><div class="h"><span class="d" style="background:var(--ink)"></span>Température</div><div class="n" id="ev-temp">—</div><div class="mm" id="ev-temp-mm">—</div></button>
+            <button class="es" data-m="soil_EC"><div class="h"><span class="d" style="background:var(--courbe-ec)"></span>Conductivité</div><div class="n" id="ev-ec">—</div><div class="mm" id="ev-ec-mm">—</div></button>
           </div>
           <div class="chart">
-            <svg viewBox="0 0 580 220" preserveAspectRatio="none">
+            <svg viewBox="0 0 580 220" preserveAspectRatio="none" role="img" aria-labelledby="ev-titre">
               <defs><linearGradient id="ev-grad" x1="0" y1="0" x2="0" y2="1">
                 <stop id="ev-s1" offset="0" stop-color="#d9472b" stop-opacity=".45"/>
                 <stop id="ev-s2" offset="1" stop-color="#d9472b" stop-opacity="0"/></linearGradient></defs>
-              <g stroke="rgba(255,255,255,.08)" stroke-width="1" vector-effect="non-scaling-stroke">
+              <g style="stroke:rgba(var(--voile),.1)" stroke-width="1" vector-effect="non-scaling-stroke">
                 <line x1="0" y1="6" x2="580" y2="6"/><line x1="0" y1="58" x2="580" y2="58"/>
                 <line x1="0" y1="110" x2="580" y2="110"/><line x1="0" y1="162" x2="580" y2="162"/><line x1="0" y1="214" x2="580" y2="214"/>
               </g>
@@ -139,7 +144,7 @@
         </section>
 
         <!-- ===== LIGNE 3 : agir (mode AR, actions) ===== -->
-        <a class="card ar s6" href="ar.html">
+        <a class="card ar s4" href="ar.html">
           <img class="ph" src="img/ar_garden.jpg" alt="" />
           <div class="ov"></div>
           <div class="contenu">
@@ -153,29 +158,27 @@
           </div>
         </a>
 
-        <section class="card actions s3">
-          <div class="titre-carte"><b>Mes actions</b><span class="legende" id="act-c">1 / 3</span></div>
-          <div>
-            <button class="todo done"><span class="c"></span><span>Vérifier l'humidité du sol</span></button>
-            <button class="todo"><span class="c"></span><span>Regarder les cistes en AR</span></button>
-            <button class="todo"><span class="c"></span><span>Lire le conseil du jour</span></button>
-          </div>
+        <!-- Ton parcours du jour : les 4 choses à faire, cochées automatiquement -->
+        <section class="card parcours s3">
+          <div class="titre-carte"><b>Ton parcours du jour</b><span class="legende" id="parcours-c">0 / 4</span></div>
+          <div class="progression"><i id="parcours-barre"></i></div>
+          <a class="etape faite" id="et-sol" href="#evolution"><span class="c"></span><span class="t">Voir l'état du sol</span><span class="go">›</span></a>
+          <a class="etape" id="et-notifs" href="assistant.html#notifs"><span class="c"></span><span class="t">Lire tes notifications</span><span class="go">›</span></a>
+          <a class="etape" id="et-ar" href="ar.html"><span class="c"></span><span class="t">Voir ta ciste en AR</span><span class="go">›</span></a>
+          <a class="etape" id="et-pepin" href="assistant.html"><span class="c"></span><span class="t">Poser une question à Pépin</span><span class="go">›</span></a>
         </section>
 
-        <section class="card quick s3">
-          <div class="titre-carte"><b>Actions rapides</b></div>
-          <div class="qg">
-            <button class="qbtn" data-msg="Arrosage noté : la sonde le verra à la prochaine mesure."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/></svg>Arroser</button>
-            <button class="qbtn" data-msg="Engrais noté pour la zone T05."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21v-9M12 12C12 8.5 9.5 6 6 6c0 3.5 2.5 6 6 6zM12 11c0-3 2.2-5 5-5 0 3-2.2 5-5 5z"/></svg>Nourrir</button>
-            <button class="qbtn" data-msg="Ta mascotte est contente de te voir !"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/></svg>Interagir</button>
-          </div>
-          <p class="retour-action" id="retour-action"></p>
+        <!-- Les notifications reçues (calculées à partir des données, voir notifs.js) -->
+        <section class="card notifs-carte s5">
+          <div class="titre-carte"><b>Notifications <span class="pastille" id="notif-n" hidden></span></b><a class="lien" href="assistant.html#notifs">Tout voir ›</a></div>
+          <div class="liste-notifs" id="notifs-dash"></div>
         </section>
       </div>
     </main>
   </div>
 
   <script src="commun.js"></script>
+  <script src="notifs.js"></script>
   <script src="site.js"></script>
 </body>
 </html>

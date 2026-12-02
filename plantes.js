@@ -55,42 +55,66 @@ function creerFiche(p) {
   return el;
 }
 
-// Les mois (courts) pour la période de floraison.
-const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
-// Fabrique la carte d'une espèce du jardin : même mise en page que les fiches (fond fleuri + fleur).
+// Fabrique la carte d'une espèce du jardin : même mise en page que les fiches de nos cistes
+// (fond fleuri + fleur DÉTOURÉE posée à droite).
 function creerCarteEspece(e) {
   const fl = e.flowering;
   const photo = e.photo;
   const el = document.createElement('article');
-  el.className = 'card fiche';
-  el.id = e.slug;   // plantes.html#lomelosia-cretica arrive directement sur la carte
+  el.className = 'card fiche espece-carte';
+  el.id = e.slug;                       // plantes.html#lomelosia-cretica arrive directement sur la carte
+  el.dataset.type = e.plant_type || ''; // sert aux filtres
   el.innerHTML = `
     <div class="fiche-tete fleuri">
-      ${photo ? `<img class="fleur rond" src="${photo.thumbnails?.['320'] || photo.file_url}" alt="${photo.alt_text || e.common_name}" loading="lazy">` : ''}
+      <img class="fleur" src="${fleurDe(e.slug)}" alt="${e.common_name}" loading="lazy">
       <span class="kicker">${e.plant_count} plant${e.plant_count > 1 ? 's' : ''} au jardin</span>
       <h2>${e.common_name}</h2>
-      <p class="meta"><i>${e.display_name}</i><br>${e.family || ''}</p>
-      ${fl ? `<span class="badge">Floraison ${MOIS[fl.start_month - 1]} → ${MOIS[fl.end_month - 1]}</span>` : ''}
+      <p class="meta"><i>${e.display_name}</i></p>
+      ${fl ? `<span class="badge ${enFleur(fl, moisActuel()) ? '' : 'calme'}">${enFleur(fl, moisActuel()) ? 'En fleur' : 'Floraison'} ${MOIS[fl.start_month - 1]} → ${MOIS[fl.end_month - 1]}</span>` : ''}
     </div>
     <div class="fiche-corps">
-      <p class="resume">${e.summary || ''}</p>
-      <div class="tuiles">
+      <div class="tuiles trois">
         <div class="tuile"><div class="k">Type</div><div class="v petit">${e.plant_type || '—'}</div></div>
         <div class="tuile"><div class="k">Feuillage</div><div class="v petit">${e.foliage || '—'}</div></div>
+        <div class="tuile"><div class="k">Famille</div><div class="v petit">${e.family || '—'}</div></div>
       </div>
-      <div class="tuile"><div class="k">Couleurs des fleurs</div><div class="v petit">${e.flower_colors || '—'}</div></div>
-      ${photo ? `<small class="legende">${photo.attribution || ''}</small>` : ''}
+      <div class="couleurs"><span class="k">Fleurs</span> ${(e.flower_colors || '—').split(/[,;]/)[0].trim()}</div>
+      <p class="resume">${e.summary || ''}</p>
+      ${photo ? `<small class="legende">${photo.attribution || ''} (détourée)</small>` : ''}
     </div>`;
   return el;
+}
+
+// Les filtres au-dessus des fiches : Toutes / Arbustes / Succulentes / ...
+function creerFiltres(especes) {
+  const types = [...new Set(especes.map((e) => e.plant_type).filter(Boolean))];
+  const zone = document.querySelector('#filtres');
+  const bouton = (label, type) => {
+    const b = document.createElement('button');
+    b.textContent = label + ' (' + (type ? especes.filter((e) => e.plant_type === type).length : especes.length) + ')';
+    b.className = type ? '' : 'on';
+    b.addEventListener('click', () => {
+      zone.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+      // On cache les cartes qui ne sont pas du type choisi.
+      document.querySelectorAll('.espece-carte').forEach((c) => { c.hidden = type && c.dataset.type !== type; });
+    });
+    return b;
+  };
+  zone.replaceChildren(bouton('Toutes', ''), ...types.map((t) => bouton(t[0].toUpperCase() + t.slice(1) + 's', t)));
 }
 
 // Les espèces ne changent pas : on les charge une seule fois.
 async function chargerEspeces() {
   try {
     const especes = await lireEspeces();
+    // Rangées : d'abord celles en fleur, puis par nombre de plants au jardin.
+    const m = moisActuel();
+    especes.sort((a, b) => (enFleur(b.flowering, m) - enFleur(a.flowering, m)) || b.plant_count - a.plant_count);
     document.querySelector('#nb-especes').textContent = especes.length + ' espèces · ' +
       especes.reduce((n, e) => n + (e.plant_count || 0), 0) + ' plants';
+    creerFiltres(especes);
     document.querySelector('#especes').replaceChildren(...especes.map(creerCarteEspece));
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (e) {

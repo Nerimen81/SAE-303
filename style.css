@@ -17,17 +17,23 @@
   --bleu:#5aa9e6;         /* goutte d'humidité */
 
   --ink:#f6e7e3;          /* texte principal */
-  --ink-dim:#d2b3b8;      /* texte secondaire */
-  --ink-soft:#a5848d;     /* légendes */
+  --ink-dim:#ead3d7;      /* texte secondaire */
+  --ink-soft:#c9a9b1;     /* légendes */
 
-  --card:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
-  --stroke:rgba(255,255,255,.12);
-  --stroke-2:rgba(255,255,255,.18);
+  --card:linear-gradient(160deg,rgba(var(--voile),.10),rgba(var(--voile),.035));
+  --stroke:rgba(var(--voile),.12);
+  --stroke-2:rgba(var(--voile),.18);
   --radius:22px;
 
   --serif:'Kalnia',Georgia,serif;
   --sans:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --menu-l:104px;         /* largeur du menu latéral (ordinateur) */
+
+  /* Pour le mode clair : les voiles transparents et les fonds vitrés utilisent ces 2 couleurs
+     (en sombre : voile blanc sur fond prune ; en clair : voile prune sur fond crème). */
+  --voile:255,255,255;
+  --fond:31,15,23;
+  --courbe-ec:#b49aa8;    /* couleur de la courbe de conductivité */
 }
 
 /* ---------- 2. Base ---------- */
@@ -56,30 +62,30 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
 /* ---------- 3. Petits composants réutilisés ---------- */
 .card{position:relative;background:var(--card);border:1px solid var(--stroke);border-radius:var(--radius);
   backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-  box-shadow:0 24px 60px -32px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.07);}
+  box-shadow:0 24px 60px -32px rgba(0,0,0,.7), inset 0 1px 0 rgba(var(--voile),.07);}
 .round-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:var(--brique);color:#fff;flex:none;
-  box-shadow:0 8px 18px -6px rgba(217,71,43,.75), inset 0 1px 0 rgba(255,255,255,.3);transition:transform .2s;}
+  box-shadow:0 8px 18px -6px rgba(217,71,43,.75), inset 0 1px 0 rgba(var(--voile),.3);transition:transform .2s;}
 .round-btn:hover{transform:scale(1.06);}
-.round-btn.ghost{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.5);box-shadow:none;}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#fff;
+.round-btn.ghost{background:rgba(var(--voile),.08);border:1.5px solid rgba(var(--voile),.5);box-shadow:none;}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#fff;
   background:var(--brique);padding:5px 11px;border-radius:14px;white-space:nowrap;}
-.badge.calme{background:rgba(255,255,255,.12);border:1px solid var(--stroke);}
-.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink);
-  background:rgba(255,255,255,.09);border:1px solid var(--stroke);padding:4px 9px;border-radius:12px;white-space:nowrap;}
+.badge.calme{background:rgba(var(--voile),.12);border:1px solid var(--stroke);}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink);
+  background:rgba(var(--voile),.09);border:1px solid var(--stroke);padding:4px 9px;border-radius:12px;white-space:nowrap;}
 .pill svg{width:12px;height:12px;}
 .dots{display:flex;gap:6px;}
-.dots button,.dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.3);display:block;padding:0;transition:width .3s,background .3s;}
+.dots button,.dots i{width:7px;height:7px;border-radius:4px;background:rgba(var(--voile),.3);display:block;padding:0;transition:width .3s,background .3s;}
 .dots .on{width:22px;background:var(--brique);}
 .titre-carte{display:flex;justify-content:space-between;align-items:center;gap:10px;}
-.titre-carte b{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;}
+.titre-carte b{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;}
 .titre-carte b svg{width:16px;height:16px;}
-.titre-carte .lien{font-size:11.5px;color:var(--brique-2);font-weight:600;}
-.legende{font-size:11px;color:var(--ink-soft);}
+.titre-carte .lien{font-size:13px;color:var(--brique-2);font-weight:600;}
+.legende{font-size:12.5px;color:var(--ink-soft);}
 
 /* Le grand bouton "Voir en réalité augmentée" (planche de boutons de la maquette) */
 .btn-ar{display:inline-flex;align-items:center;gap:10px;background:var(--brique);color:#fff;font-weight:600;font-size:13.5px;
-  padding:11px 20px;border-radius:999px;box-shadow:0 12px 26px -10px rgba(217,71,43,.85), inset 0 1px 0 rgba(255,255,255,.3);transition:background .2s,transform .2s;}
+  padding:11px 20px;border-radius:999px;box-shadow:0 12px 26px -10px rgba(217,71,43,.85), inset 0 1px 0 rgba(var(--voile),.3);transition:background .2s,transform .2s;}
 .btn-ar:hover{background:var(--brique-2);transform:translateY(-1px);}
 .btn-ar svg{width:18px;height:18px;}
 
@@ -88,7 +94,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
    Mobile : une barre en bas de l'écran, avec le bouton AR au centre (comme la maquette iPhone). */
 .menu{position:fixed;z-index:20;left:16px;top:16px;bottom:16px;width:calc(var(--menu-l) - 24px);
   display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px;
-  background:rgba(31,15,23,.62);border:1px solid var(--stroke);border-radius:28px;
+  background:rgba(var(--fond),.62);border:1px solid var(--stroke);border-radius:28px;
   backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 24px 60px -30px rgba(0,0,0,.8);}
 .menu-logo{display:block;width:64px;margin-bottom:18px;}
 .menu-logo img{width:100%;display:block;}
@@ -97,7 +103,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
 .mi svg{width:22px;height:22px;}
 .mi .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:background .2s;}
 .mi:hover{color:#fff;}
-.mi:hover .ic{background:rgba(255,255,255,.08);}
+.mi:hover .ic{background:rgba(var(--voile),.08);}
 .mi.on{color:#fff;}
 .mi.on .ic{background:var(--brique);box-shadow:0 10px 22px -8px rgba(217,71,43,.9);}
 .mi-ar .ic{border:1.5px solid rgba(239,106,64,.7);}
@@ -111,9 +117,9 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
 
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
 .top h1{font-family:var(--serif);font-weight:700;font-size:54px;line-height:1;}
-.top .sub{color:var(--ink-dim);font-size:13.5px;margin-top:10px;max-width:620px;}
+.top .sub{color:var(--ink-dim);font-size:15px;margin-top:10px;max-width:620px;}
 .top-r{display:flex;flex-direction:column;align-items:flex-end;gap:12px;}
-.top-r .now{font-size:12.5px;color:var(--ink-dim);text-transform:capitalize;}
+.top-r .now{font-size:14px;color:var(--ink-dim);text-transform:capitalize;}
 .section-t{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 14px;}
 .section-t h2{font-size:17px;font-weight:700;}
 .section-t span{font-size:12px;color:var(--ink-soft);}
@@ -135,21 +141,21 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
   background-blend-mode:multiply;}
 .slide-photo{background:#2b1620;}
 .slide-photo img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
-.slide-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(31,15,23,.85) 0%,rgba(31,15,23,.45) 55%,rgba(31,15,23,.1) 100%),linear-gradient(180deg,transparent 55%,rgba(31,15,23,.7) 100%);}
+.slide-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--fond),.85) 0%,rgba(var(--fond),.45) 55%,rgba(var(--fond),.1) 100%),linear-gradient(180deg,transparent 55%,rgba(var(--fond),.7) 100%);}
 .slide>*{position:relative;z-index:2;}
 .slide-photo::after{z-index:1;}
-.kicker{position:relative;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#f2c9d3;}
-.slide h3{font-family:var(--serif);font-weight:700;font-size:34px;line-height:.98;color:#fff;margin-top:6px;}
-.slide .meta{font-size:12px;color:#f0d4da;margin-top:8px;max-width:62%;}
+.kicker{position:relative;font-size:12.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#f2c9d3;}
+.slide h3{font-family:var(--serif);font-weight:700;font-size:40px;line-height:.98;color:#fff;margin-top:6px;}
+.slide .meta{font-size:13.5px;color:#f0d4da;margin-top:8px;max-width:62%;}
 .slide .meta i{font-style:italic;}
 .slide .bas{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;}
-.slide .fleur{position:absolute;right:-18px;top:50%;transform:translateY(-55%) rotate(-8deg);width:58%;max-width:230px;z-index:1;
+.slide .fleur{position:absolute;right:-6px;top:50%;transform:translateY(-55%) rotate(-6deg);width:auto;height:66%;max-width:56%;object-fit:contain;z-index:1;
   filter:drop-shadow(0 18px 24px rgba(0,0,0,.45));pointer-events:none;}
-.slide .credit{position:absolute;right:14px;top:12px;font-size:9px;color:rgba(255,255,255,.6);z-index:2;}
+.slide .credit{position:absolute;right:14px;top:12px;font-size:9px;color:rgba(var(--voile),.6);z-index:2;}
 .slide .round-btn{position:absolute;right:18px;bottom:16px;z-index:2;}
 .carrousel .dots{position:absolute;left:22px;bottom:24px;z-index:3;}
 .fleche{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;background:rgba(31,15,23,.5);border:1px solid var(--stroke-2);
+  display:flex;align-items:center;justify-content:center;background:rgba(var(--fond),.5);border:1px solid var(--stroke-2);
   color:#fff;opacity:0;transition:opacity .2s,background .2s;}
 .fleche:hover{background:var(--brique);}
 .fleche svg{width:16px;height:16px;}
@@ -175,82 +181,82 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
 .masc .m{width:84px;flex:none;}
 .masc .m img{width:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));}
 .bubble{flex:1;background:var(--creme);border-radius:18px 18px 18px 6px;padding:12px 14px;color:#5a2238;}
-.bubble b{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--brique);white-space:nowrap;}
-.bubble p{font-size:11.5px;color:#7a4a56;margin-top:3px;}
-.conseil{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--stroke);border-radius:16px;padding:12px;}
+.bubble b{font-family:var(--serif);font-weight:700;font-size:20px;color:var(--brique);white-space:nowrap;}
+.bubble p{font-size:13px;color:#7a4a56;margin-top:3px;}
+.conseil{display:flex;gap:12px;align-items:flex-start;background:rgba(var(--voile),.06);border:1px solid var(--stroke);border-radius:16px;padding:12px;}
 .conseil .ic{width:36px;height:36px;border-radius:11px;background:var(--brique);flex:none;display:flex;align-items:center;justify-content:center;}
 .conseil .ic svg{width:18px;height:18px;}
-.conseil b{font-size:13px;} .conseil p{font-size:12px;color:var(--ink-dim);margin-top:2px;}
+.conseil b{font-size:15px;} .conseil p{font-size:13.5px;color:var(--ink-dim);margin-top:2px;}
 .lien-m{margin-top:auto;}
 .lien-m .titre-carte b{font-size:12.5px;}
 .lien-m .seg{display:flex;gap:5px;margin-top:8px;}
-.lien-m .seg i{flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.14);}
+.lien-m .seg i{flex:1;height:6px;border-radius:4px;background:rgba(var(--voile),.14);}
 .lien-m .seg i.on{background:var(--brique);}
 
 /* ---------- 9. Les tuiles d'indicateurs (ligne 2) ---------- */
 .kpi{padding:16px 18px;display:flex;flex-direction:column;gap:6px;}
-.kpi .kh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-dim);font-weight:500;}
-.kpi .kh .ic{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:var(--brique-2);}
+.kpi .kh{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink-dim);font-weight:600;}
+.kpi .kh .ic{width:30px;height:30px;border-radius:10px;background:rgba(var(--voile),.08);display:flex;align-items:center;justify-content:center;color:var(--brique-2);}
 .kpi .kh .ic svg{width:16px;height:16px;}
 .kpi .kv{font-family:var(--serif);font-weight:700;font-size:30px;line-height:1.1;margin-top:4px;}
-.kpi .kv small{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-dim);margin-left:4px;}
+.kpi .kv small{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink-dim);margin-left:4px;}
 .kpi .legende{margin-top:auto;}
 /* jauge de l'état du sol */
 .track{height:10px;border-radius:6px;margin:14px 0 6px;position:relative;
   background:linear-gradient(90deg,var(--mauve) 0 16%,var(--brique) 16% 82%,var(--mauve) 82% 100%);}
 .track .cur{position:absolute;top:50%;left:46%;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;
   background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:left .6s;}
-.leg{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);}
+.leg{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);}
 .leg .mid{color:var(--ink);font-weight:600;}
 .statut-ok{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#9be3a8;}
 .statut-ok::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(155,227,168,.2);}
-.srow{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);}
+.srow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid rgba(var(--voile),.07);}
 .srow:first-of-type{border-top:none;}
 .srow .k{color:var(--ink-soft);} .srow .v{font-weight:500;text-align:right;overflow-wrap:anywhere;}
 
 /* ---------- 10. Graphique d'évolution ---------- */
 .evo-card{padding:20px 22px;scroll-margin-top:20px;}
 .evo-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;}
-.evo-head .ti{font-family:var(--serif);font-weight:700;font-size:20px;}
+.evo-head .ti{font-family:var(--serif);font-weight:700;font-size:23px;}
 .evo-head .st{font-size:11.5px;color:var(--ink-soft);margin-top:4px;}
 .periods{display:flex;gap:6px;}
-.periods .p{font-size:11.5px;font-weight:600;color:var(--ink-dim);background:rgba(255,255,255,.07);border:1px solid var(--stroke);border-radius:11px;padding:5px 11px;}
+.periods .p{font-size:11.5px;font-weight:600;color:var(--ink-dim);background:rgba(var(--voile),.07);border:1px solid var(--stroke);border-radius:11px;padding:5px 11px;}
 .periods .p.on{background:var(--brique);color:#fff;border-color:transparent;}
 .evo-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px;}
 .es{text-align:left;padding:10px 12px;border-radius:14px;border:1px solid transparent;transition:background .2s,border-color .2s;}
-.es:hover{background:rgba(255,255,255,.05);}
-.es.on{background:rgba(255,255,255,.08);border-color:var(--stroke-2);}
-.es .h{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-dim);}
+.es:hover{background:rgba(var(--voile),.05);}
+.es.on{background:rgba(var(--voile),.08);border-color:var(--stroke-2);}
+.es .h{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink-dim);}
 .es .h .d{width:8px;height:8px;border-radius:50%;}
-.es .n{font-family:var(--serif);font-weight:700;font-size:24px;margin-top:2px;white-space:nowrap;}
-.es .mm{font-size:10.5px;color:var(--ink-soft);margin-top:1px;}
+.es .n{font-family:var(--serif);font-weight:700;font-size:28px;margin-top:2px;white-space:nowrap;}
+.es .mm{white-space:nowrap;font-size:12px;color:var(--ink-soft);margin-top:1px;}
 .chart{position:relative;margin-top:6px;}
 .chart svg{width:100%;height:220px;}
-.yaxis{position:absolute;right:0;top:0;bottom:22px;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:var(--ink-soft);pointer-events:none;}
-.xaxis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);margin-top:6px;}
+.yaxis{position:absolute;right:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;color:var(--ink-soft);pointer-events:none;}
+.xaxis{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);margin-top:6px;}
 
 /* ---------- 11. Liste des plantes ---------- */
 .plantes{padding:18px;display:flex;flex-direction:column;gap:10px;}
-.plant{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:16px;padding:9px 11px;transition:background .2s;}
-a.plant:hover{background:rgba(255,255,255,.09);}
+.plant{display:flex;align-items:center;gap:11px;background:rgba(var(--voile),.05);border:1px solid var(--stroke);border-radius:16px;padding:9px 11px;transition:background .2s;}
+a.plant:hover{background:rgba(var(--voile),.09);}
 .plant .av{width:46px;height:46px;border-radius:13px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;
-  background:var(--bordeaux);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+  background:var(--bordeaux);box-shadow:inset 0 0 0 1px rgba(var(--voile),.12);}
 .plant .av img{width:100%;height:100%;object-fit:cover;display:block;}
 .plant .nm{flex:1;min-width:0;}
-.plant .nm b{font-size:14px;font-weight:700;}
-.plant .nm span{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:1px;}
+.plant .nm b{font-size:16px;font-weight:700;}
+.plant .nm span{display:block;font-size:12px;color:var(--ink-soft);margin-top:1px;}
 .plant .mini{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;}
-.mini .pill{font-size:10.5px;padding:4px 7px;}
-.add{border:1px dashed rgba(255,255,255,.22);border-radius:14px;text-align:center;padding:11px;font-size:12.5px;color:var(--ink-dim);}
+.mini .pill{font-size:12.5px;padding:4px 8px;}
+.add{border:1px dashed rgba(var(--voile),.22);border-radius:14px;text-align:center;padding:11px;font-size:12.5px;color:var(--ink-dim);}
 .capteur{margin-top:auto;padding-top:6px;}
 
 /* ---------- 12. Carte Mode AR (photo du jardin) ---------- */
 .ar{min-height:210px;overflow:hidden;padding:0;display:block;}
 .ar img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s;}
 .ar:hover img.ph{transform:scale(1.04);}
-.ar .ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(31,15,23,.9) 0%,rgba(31,15,23,.55) 45%,rgba(31,15,23,.05) 100%);}
+.ar .ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--fond),.9) 0%,rgba(var(--fond),.55) 45%,rgba(var(--fond),.05) 100%);}
 .ar .contenu{position:relative;z-index:1;padding:22px;height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:330px;}
-.ar .badge-ar{font-size:11px;font-weight:600;color:#fff;background:rgba(31,15,23,.5);border:1px solid rgba(255,255,255,.25);border-radius:13px;
+.ar .badge-ar{font-size:11px;font-weight:600;color:#fff;background:rgba(var(--fond),.5);border:1px solid rgba(var(--voile),.25);border-radius:13px;
   padding:5px 11px;display:flex;gap:6px;align-items:center;backdrop-filter:blur(6px);}
 .ar .badge-ar .d{width:7px;height:7px;border-radius:50%;background:var(--brique);animation:clignote 1.6s infinite;}
 .ar .contenu>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
@@ -261,7 +267,7 @@ a.plant:hover{background:rgba(255,255,255,.09);}
 
 /* ---------- 13. Mes actions / actions rapides ---------- */
 .actions,.quick{padding:18px;display:flex;flex-direction:column;}
-.todo{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:8px 0;cursor:pointer;color:var(--ink-dim);text-align:left;width:100%;}
+.todo{display:flex;align-items:center;gap:10px;font-size:14px;padding:8px 0;cursor:pointer;color:var(--ink-dim);text-align:left;width:100%;}
 .todo .c{width:17px;height:17px;border-radius:50%;border:2px solid var(--mauve);flex:none;display:flex;align-items:center;justify-content:center;}
 .todo.done{color:var(--ink);}
 .todo.done .c{background:var(--brique);border-color:var(--brique);}
@@ -282,11 +288,11 @@ a.plant:hover{background:rgba(255,255,255,.09);}
 .fiche-tete .meta{font-size:12px;color:#f0d4da;margin-top:8px;max-width:60%;position:relative;}
 .fiche-tete .badge{margin-top:14px;position:relative;}
 .fiche-corps{padding:18px 22px 22px;display:flex;flex-direction:column;gap:14px;}
-.bloc{background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:16px;padding:14px 16px;}
+.bloc{background:rgba(var(--voile),.05);border:1px solid var(--stroke);border-radius:16px;padding:14px 16px;}
 .bloc .big{font-family:var(--serif);font-weight:700;font-size:40px;line-height:1;}
 .bloc .big i{font-style:italic;font-size:22px;margin-left:3px;}
 .tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-.tuile{background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:14px;padding:11px 13px;}
+.tuile{background:rgba(var(--voile),.05);border:1px solid var(--stroke);border-radius:14px;padding:11px 13px;}
 .tuile .k{font-size:11px;color:var(--ink-soft);}
 .tuile .v{font-family:var(--serif);font-weight:700;font-size:20px;margin-top:2px;}
 .espece{display:flex;gap:12px;align-items:center;}
@@ -294,10 +300,19 @@ a.plant:hover{background:rgba(255,255,255,.09);}
 .espece p{font-size:12px;color:var(--ink-dim);}
 .espece small{display:block;font-size:10px;color:var(--ink-soft);margin-top:4px;}
 .vide{color:var(--ink-dim);font-size:13px;padding:20px;}
-.fiche-tete .fleur.rond{width:150px;height:150px;object-fit:cover;border-radius:50%;right:20px;top:20px;border:5px solid rgba(251,241,238,.9);}
 .especes .fiche-tete h2{font-size:28px;max-width:62%;}
 .especes .fiche-tete .meta{max-width:58%;}
-.especes .fiche-tete .fleur.rond{width:130px;height:130px;}
+.espece-carte .fiche-tete{min-height:200px;}
+.espece-carte .fiche-tete .fleur{right:4px;top:50%;transform:translateY(-50%) rotate(-5deg);width:auto;height:84%;max-width:46%;object-fit:contain;}
+.tuiles.trois{grid-template-columns:repeat(3,minmax(0,1fr));}
+.couleurs{font-size:14px;font-weight:600;}
+.couleurs .k{font-size:12px;font-weight:500;color:var(--ink-soft);margin-right:4px;}
+.espece-carte .resume{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+.espece-carte[hidden]{display:none;}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px;}
+.filtres button{font-size:13.5px;font-weight:600;padding:8px 16px;border-radius:999px;background:rgba(var(--voile),.08);border:1px solid var(--stroke-2);color:var(--ink);transition:background .2s;}
+.filtres button:hover{background:rgba(var(--voile),.16);}
+.filtres button.on{background:var(--brique);border-color:transparent;color:#fff;}
 .especes{grid-template-columns:repeat(3,minmax(0,1fr));}
 .resume{font-size:12.5px;color:var(--ink-dim);line-height:1.55;}
 .tuile .v.petit{font-family:var(--sans);font-size:13px;font-weight:600;}
@@ -307,11 +322,9 @@ a.plant:hover{background:rgba(255,255,255,.09);}
 /* ---------- 15. Carrousel : diapos des fleurs du jardin ---------- */
 .s2{grid-column:span 2;}
 /* la photo de l'espèce, ronde, posée comme la fleur des cistes */
-.slide .fleur.rond{width:46%;max-width:190px;aspect-ratio:1;object-fit:cover;border-radius:50%;right:16px;
-  border:5px solid rgba(251,241,238,.9);transform:translateY(-58%) rotate(0);}
 .slide-espece .credit{top:auto;bottom:60px;right:16px;max-width:42%;text-align:right;}
 .compteur{position:absolute;right:18px;top:16px;z-index:3;font-size:11px;font-weight:600;color:#fff;
-  background:rgba(31,15,23,.45);border:1px solid var(--stroke);padding:3px 9px;border-radius:10px;}
+  background:rgba(var(--fond),.45);border:1px solid var(--stroke);padding:3px 9px;border-radius:10px;}
 .slide-photo .credit{top:44px;right:18px;max-width:50%;text-align:right;}
 .liste-plantes{display:flex;flex-direction:column;gap:10px;}
 
@@ -328,16 +341,16 @@ a.plant:hover{background:rgba(255,255,255,.09);}
   .dash>.card{min-height:0;}
   /* ligne 1 */
   .dash .masc{min-height:0;padding:14px;gap:10px;}
-  .dash .masc .m{width:62px;}
   .dash .bubble{padding:9px 12px;}
   .dash .conseil{padding:9px 10px;}
   .dash .conseil .ic{width:30px;height:30px;}
   .dash .hum{min-height:0;padding:14px 18px 0;}
   .dash .hum .val{margin-top:8px;}
-  .dash .hum .n{font-size:46px;}
+  .dash .hum .n{font-size:60px;}
   .dash .hum .spark{height:46px;}
   .dash .kpi{padding:14px 16px;}
-  .dash .kpi .kv{font-size:28px;}
+  .dash .kpi .kv{font-size:38px;}
+  .dash .masc .m{width:92px;}
   /* ligne 2 : chaque carte remplit la hauteur disponible */
   .dash .carrousel{min-height:0;}
   .dash .evo-card{display:flex;flex-direction:column;padding:16px 20px;}
@@ -351,10 +364,12 @@ a.plant:hover{background:rgba(255,255,255,.09);}
   /* ligne 3 */
   .dash .ar{min-height:132px;}
   .dash .ar .contenu{max-width:none;flex-direction:row;align-items:flex-end;justify-content:space-between;padding:18px 20px;gap:16px;}
-  .dash .ar h3{font-size:21px;}
+  .dash .ar h3{font-size:22px;}
+  .dash .ar p{display:none;}
+  .dash .ar .contenu{flex-direction:column !important;align-items:flex-start !important;}
   .dash .ar .contenu>div{max-width:330px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
   .dash .actions,.dash .quick{padding:14px 16px;}
-  .dash .todo{padding:5px 0;}
+  .dash .etape{padding:4px 8px;}
   .dash .qg{margin-top:8px;}
   .dash .qbtn{padding:10px 4px;flex-direction:row;gap:6px;}
   .dash .qbtn svg{width:18px;height:18px;}
@@ -368,28 +383,182 @@ a.plant:hover{background:rgba(255,255,255,.09);}
   .dash .ar{min-height:104px;}
   .dash .ar p{display:none;}
   .dash .ar .badge-ar{display:none;}
-  .dash .masc .bubble p{display:none;}
-  .dash .masc .m{width:50px;}
-  .dash .hum .n{font-size:40px;}
-  .dash .kpi .kv{font-size:24px;}
+  .dash .parler{display:none;}
+  .dash .masc .m{width:72px;}
+  .dash .hum .n{font-size:50px;}
+  .dash .kpi .kv{font-size:32px;}
   .dash .track{margin-top:10px;}
   .dash .evo-head .st{display:none;}
-  .dash .todo{padding:3px 0;}
-  .dash .actions,.dash .quick{padding:12px 16px;}
+  .dash .etape{padding:2px 8px;font-size:13.5px;}
+  .dash .parcours{padding:12px 16px;gap:6px;}
   .dash .masc,.dash .hum,.dash .kpi{padding-top:12px;padding-bottom:12px;}
   .dash .hum{padding-bottom:0;}
 }
 @media(min-width:1101px) and (max-width:1380px) and (min-height:700px){
   .dash .plant .mini .pill:nth-child(2){display:none;}
-  .dash .evo-stats .n{font-size:20px;}
+  .dash .evo-stats .n{font-size:23px;}
 }
+
+/* ---------- 16 bis. L'état du sol en couleur, les notifications, la mascotte vivante ---------- */
+.e-ok{color:#9be3a8;} .e-dry{color:var(--brique-2);} .e-wet{color:var(--bleu);} .e-unknown{color:var(--ink-dim);}
+.badge.e-ok{background:#2f7a4a;color:#fff;} .badge.e-dry{background:var(--brique);color:#fff;} .badge.e-wet{background:#2d6fa3;color:#fff;}
+.kpi .kv.etat{font-size:30px;}
+
+/* la cloche des notifications (en-tête) */
+.cloche{position:relative;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(var(--voile),.1);border:1px solid var(--stroke-2);color:var(--ink);transition:background .2s;}
+.cloche:hover{background:rgba(var(--voile),.18);}
+.cloche svg{width:22px;height:22px;}
+.cloche .pastille{position:absolute;top:-4px;right:-4px;}
+.pastille{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;
+  background:var(--brique);color:#fff;font-size:11.5px;font-weight:700;box-shadow:0 0 0 3px var(--prune);}
+.pastille[hidden]{display:none;}
+
+/* une notification */
+.notifs-carte{padding:16px 18px;display:flex;flex-direction:column;gap:10px;overflow:hidden;}
+.liste-notifs{display:flex;flex-direction:column;gap:8px;min-height:0;}
+.notif{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;
+  background:rgba(var(--voile),.07);border:1px solid var(--stroke);transition:background .2s,transform .2s;animation:arrive .4s both;}
+a.notif:hover{background:rgba(var(--voile),.12);transform:translateX(2px);}
+.notif .ni{width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:rgba(var(--voile),.1);color:var(--ink);}
+.notif .ni svg{width:20px;height:20px;}
+.notif .ni img{width:100%;height:100%;object-fit:cover;}
+.notif .nt{flex:1;min-width:0;}
+.notif .nt b{display:block;font-size:14.5px;font-weight:700;}
+.notif .nt span{display:block;font-size:12.5px;color:var(--ink-dim);margin-top:1px;}
+.notif .np{width:9px;height:9px;border-radius:50%;background:var(--brique);flex:none;box-shadow:0 0 0 4px rgba(217,71,43,.2);}
+.notif.lue .np{visibility:hidden;}
+.notif.lue{opacity:.72;}
+.notif .ni{border-radius:50%;box-shadow:inset 0 1px 0 rgba(var(--voile),.3), 0 6px 14px -6px rgba(0,0,0,.5);}
+.notif .ni svg{stroke-width:2.2;}
+.n-alerte .ni{background:var(--brique);color:#fff;}
+.n-ok .ni{background:var(--creme);}
+.n-ok .ni img{object-fit:contain;padding:5px;}
+.n-froid .ni{background:var(--mauve);color:var(--prune);}
+.n-tendance .ni{background:var(--bordeaux);color:var(--creme);}
+.n-fleur .ni{background:url(img/floral_band.webp) 40% 40%/600% auto, var(--bordeaux);background-blend-mode:multiply;}
+.n-fleur .ni img{object-fit:contain;padding:3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));}
+.n-fleur .ni svg{color:var(--creme);}
+.n-ar .ni{background:var(--creme);color:var(--brique);}
+.n-capteur .ni{background:rgba(var(--voile),.14);color:var(--ink);}
+#notifs-dash .notif .nt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.parler{text-align:right;margin-top:auto;}
+.masc .bubble p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+@keyframes arrive{from{opacity:0;transform:translateY(6px);}}
+
+/* la mascotte "vivante" : elle respire, se balance, et sa bulle fait "pop" quand elle parle */
+.vivant img{animation:respire 3.2s ease-in-out infinite;transform-origin:50% 100%;}
+.vivant:hover img{animation:saute .6s ease-in-out infinite;}
+@keyframes respire{0%,100%{transform:translateY(0) scale(1,1) rotate(0);}25%{transform:translateY(-3px) scale(.98,1.03) rotate(-3deg);}
+  50%{transform:translateY(0) scale(1.03,.97) rotate(0);}75%{transform:translateY(-3px) scale(.98,1.03) rotate(3deg);}}
+@keyframes saute{0%,100%{transform:translateY(0) scale(1,1);}40%{transform:translateY(-10px) scale(.95,1.06);}80%{transform:translateY(0) scale(1.06,.94);}}
+.bubble.parle{animation:pop .45s cubic-bezier(.3,1.6,.6,1);}
+@keyframes pop{from{transform:scale(.9);opacity:.3;}}
+a.haut{color:inherit;}
+.masc .haut{cursor:pointer;}
+
+/* ---------- Chiffres : Poppins gras, chiffres de même largeur ---------- */
+.hum .n,.kpi .kv,.es .n,.perso-stats b,.tuile .v,.bloc .big,.measure .big{font-family:var(--sans);font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;}
+.hum .n i,.bloc .big i{font-style:normal;font-weight:600;letter-spacing:0;}
+.kpi .kv.etat{font-family:var(--serif);letter-spacing:.2px;}
+
+/* ---------- La bulle de Pépin ne déborde jamais de sa carte ---------- */
+.masc .haut{display:flex;align-items:center;gap:12px;min-width:0;}
+.bubble{min-width:0;}
+.bubble b{white-space:normal !important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15;overflow-wrap:anywhere;}
+.bubble p{overflow-wrap:anywhere;}
+
+/* ---------- Ton parcours du jour (4 étapes cliquables) ---------- */
+.parcours{padding:16px 18px;display:flex;flex-direction:column;gap:8px;}
+.progression{height:6px;border-radius:4px;background:rgba(var(--voile),.12);overflow:hidden;}
+.progression i{display:block;height:100%;width:0;background:var(--brique);border-radius:4px;transition:width .6s;}
+.etape{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 8px;margin:0 -8px;border-radius:12px;color:var(--ink);transition:background .2s;}
+.etape:hover{background:rgba(var(--voile),.07);}
+.etape .c{width:20px;height:20px;border-radius:50%;border:2px solid var(--mauve);flex:none;display:flex;align-items:center;justify-content:center;}
+.etape.faite .c{background:var(--brique);border-color:var(--brique);}
+.etape.faite .c::after{content:"";width:7px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px);}
+.etape.faite .t{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:rgba(var(--voile),.3);}
+.etape .t{flex:1;}
+.etape .go{color:var(--brique-2);font-weight:700;}
+.etape.faite .go{visibility:hidden;}
+
+/* ---------- 16 ter. La page de Pépin (assistant.html) ---------- */
+.assist{grid-template-rows:minmax(0,1fr) !important;}
+.perso{padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;overflow:auto;}
+.scene-perso{position:relative;width:150px;height:130px;display:flex;align-items:flex-end;justify-content:center;margin-top:6px;flex:none;}
+.scene-perso .m{width:140px;position:relative;z-index:1;}
+.scene-perso .m img{width:100%;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));}
+.halo{position:absolute;left:50%;bottom:-6px;width:150px;height:34px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,currentColor,transparent);opacity:.45;animation:halo 3.2s ease-in-out infinite;}
+@keyframes halo{50%{transform:translateX(-50%) scale(.85);opacity:.3;}}
+.m.content img{animation:saute .6s ease-in-out 2;}
+.perso h2{font-size:34px;line-height:1;}
+.humeur{font-size:15px;color:var(--ink-dim);}
+.humeur b{color:var(--ink);}
+.perso-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;}
+.perso-stats div{background:rgba(var(--voile),.07);border:1px solid var(--stroke);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;}
+.perso-stats b{font-family:var(--serif);font-size:19px;margin-top:2px;}
+.perso .lien-m{width:100%;text-align:left;margin-top:4px;}
+.raccourcis{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:auto;}
+.raccourcis a{font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--creme);color:var(--bordeaux);}
+.raccourcis a:hover{background:#fff;}
+
+.chat{padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px;min-height:0;}
+.en-ligne{width:9px;height:9px;border-radius:50%;background:#9be3a8;box-shadow:0 0 0 4px rgba(155,227,168,.2);}
+.titre-carte button.lien{font-size:13px;color:var(--brique-2);font-weight:600;}
+.messages{flex:1;min-height:200px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px;scroll-behavior:smooth;}
+.msg{display:flex;gap:10px;align-items:flex-end;max-width:88%;animation:arrive .35s both;}
+.msg .txt{padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.5;}
+.msg.pepin .txt{background:var(--creme);color:#4a1c2e;border-bottom-left-radius:6px;}
+.msg.pepin .txt b{color:var(--brique);}
+.msg.moi{align-self:flex-end;}
+.msg.moi .txt{background:var(--brique);color:#fff;border-bottom-right-radius:6px;}
+.av-msg{width:36px;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));}
+.msg-boutons{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+.msg-boutons a,.msg-boutons button{font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--brique);color:#fff;}
+.ecrit{display:inline-flex;gap:4px;padding:4px 2px;}
+.ecrit i{width:7px;height:7px;border-radius:50%;background:#b07a88;animation:ecrit 1s infinite;}
+.ecrit i:nth-child(2){animation-delay:.15s;} .ecrit i:nth-child(3){animation-delay:.3s;}
+@keyframes ecrit{50%{transform:translateY(-4px);opacity:.4;}}
+.suggestions{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:2px;}
+.suggestions::-webkit-scrollbar{display:none;}
+.suggestions button{flex:none;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;
+  background:rgba(var(--voile),.09);border:1px solid var(--stroke-2);color:var(--ink);transition:background .2s;}
+.suggestions button:hover{background:rgba(var(--voile),.18);}
+.saisie{display:flex;gap:10px;align-items:center;flex:none;}
+.saisie input{flex:1;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:rgba(var(--voile),.08);border:1px solid var(--stroke-2);
+  border-radius:999px;padding:12px 18px;outline:none;}
+.saisie input::placeholder{color:var(--ink-soft);}
+.saisie input:focus{border-color:var(--brique-2);background:rgba(var(--voile),.12);}
+.saisie .round-btn{width:46px;height:46px;}
+.liste-notifs.defile{overflow:auto;flex:1;padding-right:2px;}
+
+/* diapos des espèces : le texte à gauche, la fleur détourée à droite, sans chevauchement */
+.slide-espece h3{font-size:32px;max-width:60%;}
+.slide-espece .meta{max-width:55%;}
+.slide-espece .fleur{max-width:44%;height:62%;}
+.slide .bas{max-width:100%;}
+/* les mini-stats de Pépin en Poppins aussi */
+.perso-stats b{font-family:var(--sans) !important;font-size:18px;}
+.n-ok .ni img{padding:2px !important;}
+.dash .bubble b{font-size:18px;}
+
+/* le jeu "Devine la fleur" */
+.jeu-img{display:flex;justify-content:center;margin-top:10px;padding:14px;border-radius:16px;
+  background:url(img/floral_band.webp) 40% 40%/300% auto, var(--bordeaux);background-blend-mode:multiply;}
+.jeu-img img{height:150px;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4));animation:pop .5s cubic-bezier(.3,1.6,.6,1);}
+.msg-boutons button:disabled{opacity:.45;cursor:default;}
+.msg-boutons button.choisi{opacity:1;background:var(--bordeaux);}
+.jouer{justify-content:center;width:100%;}
 
 /* ---------- 17. Responsive ---------- */
 @media(max-width:1100px){
   .wrap{padding:30px 26px 50px;}
   .grid{grid-template-columns:repeat(6,minmax(0,1fr));}
   .s2{grid-column:span 2;} .s3{grid-column:span 3;}
-  .s4,.s5,.s6,.plantes{grid-column:span 6;}
+  .s4,.s5,.s6,.plantes,.parcours{grid-column:span 6;}
+  .messages{max-height:460px;}
   .evo-card .chart svg{height:220px;}
 }
 /* Tablette / mobile : le menu passe en barre du bas */
@@ -436,12 +605,12 @@ a.plant:hover{background:rgba(255,255,255,.09);}
 .mode-ar{background:#000;}
 #ar{position:fixed;inset:0;overflow:hidden;isolation:isolate;}
 #ar a-scene{position:absolute;inset:0;width:100%;height:100%;}
-.retour,#statut{position:fixed;z-index:5;padding:10px 16px;border-radius:999px;background:rgba(31,15,23,.85);border:1px solid var(--stroke);
+.retour,#statut{position:fixed;z-index:5;padding:10px 16px;border-radius:999px;background:rgba(var(--fond),.85);border:1px solid var(--stroke);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);font-weight:600;font-size:.88rem;}
 .retour{top:16px;left:16px;display:flex;align-items:center;gap:6px;}
 .mode-ar .retour{left:calc(var(--menu-l) + 4px);}
 .ar-titre{position:fixed;z-index:5;top:16px;right:16px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;
-  background:rgba(31,15,23,.85);border:1px solid var(--stroke);font-size:12px;font-weight:600;backdrop-filter:blur(10px);}
+  background:rgba(var(--fond),.85);border:1px solid var(--stroke);font-size:12px;font-weight:600;backdrop-filter:blur(10px);}
 .ar-titre .d{width:8px;height:8px;border-radius:50%;background:var(--brique);animation:clignote 1.6s infinite;}
 /* le viseur au centre : aide à cadrer le tracker */
 .viseur{position:fixed;z-index:4;left:calc(50% + var(--menu-l) / 2);top:46%;width:min(62vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;
@@ -455,9 +624,194 @@ a.plant:hover{background:rgba(255,255,255,.09);}
 #statut{bottom:28px;left:calc(50% + var(--menu-l) / 2);transform:translateX(-50%);margin:0;white-space:nowrap;}
 #statut[hidden]{display:none;}
 #panneau{position:fixed;z-index:5;left:calc(var(--menu-l) + 12px);right:12px;bottom:12px;max-height:52vh;overflow:auto;padding:16px;border-radius:22px;
-  background:rgba(31,15,23,.92);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);}
+  background:rgba(var(--fond),.92);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);}
 #panneau[hidden]{display:none;}
 .panneau-titre{font-family:var(--serif);font-weight:700;font-size:1.3rem;margin-bottom:10px;}
-#panneau .plant{background:rgba(255,255,255,.06);margin-bottom:10px;}
+#panneau .plant{background:rgba(var(--voile),.06);margin-bottom:10px;}
 @media(min-width:901px){ #panneau{left:auto;width:420px;} }
-@media(max-width:900px){ #statut{bottom:100px;} #panneau{bottom:96px;} }
+/* le titre du panneau est un bouton : il replie le panneau pour mieux voir la plante */
+.panneau-titre button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;}
+.panneau-titre button::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s;}
+#panneau.replie .panneau-titre{margin-bottom:0;}
+#panneau.replie .panneau-titre button::after{transform:rotate(-135deg);}
+#panneau.replie > :not(.panneau-titre){display:none;}
+
+/* la barre d'outils AR : des boutons ronds, à gauche, au milieu de l'écran */
+.outils-ar{position:fixed;z-index:6;left:calc(var(--menu-l) + 16px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;}
+.outils-ar button{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:10px 0 8px;border-radius:20px;cursor:pointer;
+  background:rgba(var(--fond),.85);border:1px solid var(--stroke-2);color:var(--ink);font:600 11.5px var(--sans);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s,background .2s;}
+.outils-ar button:hover{transform:scale(1.05);}
+.outils-ar button:active{transform:scale(.94);}
+.outils-ar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.outils-ar #b-photo{background:var(--brique);border-color:var(--brique-2);}
+.outils-ar #b-eau svg{color:var(--bleu);}
+.outils-ar [aria-pressed="false"]{opacity:.6;}
+.outils-ar [aria-pressed="false"] span{text-decoration:line-through;}
+
+/* la bulle de Pépin en AR */
+.bulle-ar{position:fixed;z-index:6;top:70px;left:calc(50% + var(--menu-l) / 2);transform:translateX(-50%);width:min(92vw - var(--menu-l),460px);
+  display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:20px;background:var(--creme);color:var(--prune);box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.bulle-ar[hidden]{display:none;}
+.bulle-ar.pop{animation:arrive .3s ease-out;}
+.bulle-ar img{width:54px;flex:none;animation:saute 1.2s ease-in-out infinite;}
+.bulle-ar p{margin:0;font-size:.95rem;font-weight:500;line-height:1.35;}
+
+/* le flash de la photo */
+.flash{position:fixed;inset:0;z-index:20;background:#fff;opacity:0;pointer-events:none;}
+.flash.go{animation:flash .45s ease-out;}
+@keyframes flash{from{opacity:.9;}to{opacity:0;}}
+
+/* l'aperçu de la photo souvenir */
+.souvenir{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(20,8,14,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+.souvenir[hidden]{display:none;}
+.souvenir-c{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:24px;background:var(--prune);border:1px solid var(--stroke-2);animation:arrive .3s ease-out;}
+.souvenir-c h2{font-size:1.4rem;}
+.souvenir-c img{width:100%;min-height:0;flex:1;object-fit:contain;border-radius:14px;background:#000;}
+.souvenir-b{display:flex;flex-wrap:wrap;gap:10px;}
+.souvenir-b .btn-ar{flex:1;justify-content:center;cursor:pointer;}
+.btn-ar.sec{background:transparent;border:1.5px solid var(--stroke-2);color:var(--ink);}
+.btn-ar[hidden]{display:none;}
+
+@media(max-width:900px){
+  #statut{bottom:100px;} #panneau{bottom:96px;max-height:42vh;}
+  .outils-ar{left:auto;right:12px;top:42%;gap:10px;}
+  .outils-ar button{width:60px;}
+  .bulle-ar{top:66px;width:calc(100vw - 24px);}
+}
+
+
+/* ===================================================================
+   19. CONFORT DE LECTURE & ACCESSIBILITÉ
+   Réglages posés sur <html> par commun.js : data-theme, data-texte, data-contraste, data-anim.
+   =================================================================== */
+
+/* --- Le bouton "Affichage" et son panneau --- */
+.b-confort{position:fixed;z-index:25;left:16px;bottom:16px;width:calc(var(--menu-l) - 24px);display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 4px;border-radius:20px;font-size:10.5px;font-weight:600;color:var(--ink);
+  background:rgba(var(--fond),.8);border:1px solid var(--stroke-2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}
+.b-confort svg{width:22px;height:22px;}
+.b-confort[aria-expanded="true"]{background:var(--brique);color:#fff;border-color:var(--brique);}
+/* le menu laisse la place au bouton en bas */
+.menu{bottom:96px;}
+.menu-bas{display:none;}
+.confort{position:fixed;z-index:26;left:calc(var(--menu-l) + 4px);bottom:16px;width:310px;padding:16px;border-radius:22px;display:flex;flex-direction:column;gap:8px;
+  background:rgb(var(--fond));border:1px solid var(--stroke-2);box-shadow:0 24px 60px -20px rgba(0,0,0,.6);color:var(--ink);animation:arrive .2s ease-out;}
+.confort[hidden]{display:none;}
+.confort-t{font-family:var(--serif);font-weight:700;font-size:1.25rem;margin-bottom:4px;}
+.interrupteur{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;
+  background:rgba(var(--voile),.06);border:1px solid var(--stroke);}
+.interrupteur b{display:block;font-size:14px;}
+.interrupteur small{display:block;font-size:12px;color:var(--ink-soft);margin-top:1px;}
+.interrupteur i{flex:none;width:44px;height:26px;border-radius:13px;background:rgba(var(--voile),.22);position:relative;transition:background .2s;}
+.interrupteur i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s;}
+.interrupteur[aria-checked="true"] i{background:var(--brique);}
+.interrupteur[aria-checked="true"] i::after{transform:translateX(18px);}
+.confort .ecouter{justify-content:center;margin-top:4px;}
+.confort .ecouter svg{width:18px;height:18px;}
+.ecouter[hidden]{display:none;}
+
+/* le haut-parleur sous les réponses de Pépin */
+.msg-ecoute{align-self:flex-end;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink-dim);
+  background:rgba(var(--voile),.08);border:1px solid var(--stroke);}
+.msg-ecoute:hover{color:var(--ink);background:rgba(var(--voile),.16);}
+.msg-ecoute svg{width:16px;height:16px;}
+
+/* --- Lien "Aller au contenu" : invisible tant qu'on n'arrive pas dessus au clavier --- */
+.evitement{position:fixed;z-index:50;left:12px;top:-60px;padding:12px 18px;border-radius:12px;background:var(--creme);color:var(--prune);font-weight:700;}
+.evitement:focus{top:12px;}
+
+/* --- Le focus clavier : un anneau bien visible partout --- */
+:focus{outline:none;}
+:focus-visible{outline:3px solid var(--brique-2);outline-offset:3px;border-radius:10px;}
+main:focus{outline:none;}
+
+/* --- Mobile : le bouton "Affichage" passe en haut à droite (le menu est en bas) --- */
+@media(max-width:900px){
+  .menu{bottom:12px;}
+  .b-confort{left:auto;right:12px;top:12px;bottom:auto;width:auto;flex-direction:row;padding:9px 13px;border-radius:999px;font-size:12px;}
+  .b-confort svg{width:18px;height:18px;}
+  .confort{left:12px;right:12px;top:62px;bottom:auto;width:auto;}
+  .page-dash .top{padding-right:120px;}
+  .mode-ar .ar-titre{top:62px;}
+  .mode-ar .bulle-ar{top:112px;}
+}
+
+/* ---------- MODE CLAIR ---------- */
+html[data-theme="clair"]{
+  --voile:78,26,46;          /* les voiles deviennent prune (au lieu de blanc) */
+  --fond:255,249,247;        /* les fonds vitrés deviennent crème */
+  --ink:#2b1620;
+  --ink-dim:#4e2a38;
+  --ink-soft:#6e4553;        /* reste lisible sur crème (contraste > 6:1) */
+  --brique-2:#b8361c;        /* l'orange des liens, foncé pour rester lisible sur fond clair */
+  --card:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
+  --stroke:rgba(78,26,46,.14);
+  --stroke-2:rgba(78,26,46,.22);
+  --courbe-ec:#8a5f72;
+  color-scheme:light;
+}
+html[data-theme="clair"] body{
+  background:
+    radial-gradient(1100px 650px at 72% -12%, #f2c9d3 0%, transparent 62%),
+    radial-gradient(760px 560px at -8% 108%, rgba(217,71,43,.16) 0%, transparent 62%),
+    linear-gradient(180deg,#fbeee9 0%,#fbf1ee 45%,#f6e6e1 100%);
+  background-attachment:fixed;}
+html[data-theme="clair"] .decor{background-color:#f3d3da;opacity:.55;}
+html[data-theme="clair"] .card{box-shadow:0 18px 44px -28px rgba(78,26,46,.45), inset 0 1px 0 #fff;}
+html[data-theme="clair"] .mi:hover,html[data-theme="clair"] .mi.on{color:var(--ink);}
+html[data-theme="clair"] .menu{box-shadow:0 20px 50px -30px rgba(78,26,46,.5);}
+html[data-theme="clair"] .round-btn.ghost{border-color:rgba(78,26,46,.4);}
+/* le logo est blanc : on le teinte en prune pour qu'il se voie sur le menu clair */
+html[data-theme="clair"] .menu-logo img{filter:brightness(.32) sepia(1) hue-rotate(290deg) saturate(3.5);}
+/* les couleurs d'état, plus foncées pour rester lisibles sur fond clair */
+html[data-theme="clair"] .e-ok:not(.badge),html[data-theme="clair"] .statut-ok{color:#2f7a4a;}
+html[data-theme="clair"] .en-ligne{background:#2f7a4a;}
+html[data-theme="clair"] .e-wet:not(.badge){color:#2d6fa3;}
+/* la bulle de Pépin se détache du fond blanc des cartes */
+html[data-theme="clair"] .bubble{background:#f7e0e2;}
+
+/* Les cartes "fleuries" bordeaux et les photos gardent leurs couleurs sombres (c'est l'identité Cistea) :
+   on y remet les couleurs du mode sombre, pour que le texte reste clair dessus. */
+html[data-theme="clair"] :is(.fleuri,.slide-photo,.ar,.souvenir,.bulle-ar){
+  --voile:255,255,255; --fond:31,15,23;
+  --ink:#f6e7e3; --ink-dim:#ead3d7; --ink-soft:#d9bcc4; --brique-2:#ef6a40;
+  --stroke:rgba(255,255,255,.14); --stroke-2:rgba(255,255,255,.2);
+  --card:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
+  color:var(--ink);}
+html[data-theme="clair"] .bulle-ar{color:var(--prune);}
+
+/* ---------- CONTRASTE RENFORCÉ ---------- */
+html[data-contraste="fort"]{
+  --ink-dim:var(--ink);
+  --ink-soft:var(--ink);
+  --stroke:rgba(var(--voile),.45);
+  --stroke-2:rgba(var(--voile),.6);
+  --brique:#b8321a;          /* fond des boutons plus foncé : le texte blanc ressort mieux */
+}
+html[data-contraste="fort"] .card{background:rgb(var(--fond));border-width:2px;}
+html[data-contraste="fort"] a:not(.btn-ar,.mi,.menu-logo,.round-btn,.notif,.etape,.cloche,.evitement):hover{text-decoration:underline;}
+html[data-contraste="fort"] .legende,html[data-contraste="fort"] small{font-weight:600;}
+html[data-contraste="fort"] :focus-visible{outline-width:4px;}
+
+/* ---------- GRAND TEXTE ---------- */
+/* zoom agrandit tout le contenu (textes, chiffres, boutons) sans casser la mise en page */
+html[data-texte="grand"] .wrap{zoom:1.2;}
+html[data-texte="grand"] .mi{font-size:12.5px;}
+html[data-texte="grand"] :is(.confort,.b-confort,#panneau,.bulle-ar,.outils-ar){zoom:1.15;}
+/* les cartes prennent plus de place (même grille que sur tablette) pour que les gros textes respirent */
+html[data-texte="grand"] .grid{grid-template-columns:repeat(6,minmax(0,1fr));}
+html[data-texte="grand"] .s2{grid-column:span 2;} html[data-texte="grand"] .s3{grid-column:span 3;}
+html[data-texte="grand"] :is(.s4,.s5,.s6,.s7,.s8,.plantes,.parcours){grid-column:span 6;}
+html[data-texte="grand"] .evo-card .chart svg{height:220px;}
+/* le tableau de bord ne tient plus sur un écran : il défile normalement */
+@media(min-width:1101px){
+  .sans-ecran-unique.page-dash .page,.sans-ecran-unique.page-dash .wrap{height:auto;}
+  .sans-ecran-unique .dash{grid-template-rows:none;}
+}
+
+/* ---------- MOINS D'ANIMATIONS ---------- */
+html[data-anim="non"] *,html[data-anim="non"] *::before,html[data-anim="non"] *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important;}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
+}

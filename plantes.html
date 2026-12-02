@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Cistea · Vos cistes</title>
 <link rel="stylesheet" href="style.css" />
+<!-- Remet tout de suite les réglages d'affichage choisis (mode clair, grand texte...) : pas de flash. -->
+<script>for(const k of ['theme','texte','contraste','anim']){const v=localStorage.getItem('confort-'+k);if(v)document.documentElement.dataset[k]=v;}</script>
 </head>
 <body data-page="cistes">
   <!-- Le menu est ajouté ici par commun.js. -->
@@ -33,6 +35,7 @@
 
       <!-- Toutes les fleurs du jardin (une carte par espèce), ajoutées par plantes.js -->
       <div class="section-t"><h2>Les fleurs du jardin</h2><span id="nb-especes">—</span></div>
+      <div class="filtres" id="filtres"></div>
       <div class="fiches especes" id="especes"></div>
     </main>
   </div>
