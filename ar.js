@@ -95,35 +95,41 @@ function sansAccents(texte) {
 
 // Le tracker actuellement visé par la caméra (ou null si aucun).
 let visible = null;
+// L'identifiant du rafraîchissement automatique du panneau (pour pouvoir l'arrêter).
+let rafraichir = null;
+
+// Remplit le panneau : le titre + une carte par plante (les MÊMES mesures que le dashboard).
+async function majPanneau(cible) {
+  const notre = cible.tracker.slug === MON_TRACKER;
+  // On va chercher les plantes (et leurs dernières mesures) de ce tracker.
+  const plants = await lirePlants(cible.plants);
+  // Le temps que l'API réponde, on a pu viser un autre tracker : on vérifie.
+  if (visible !== cible) return;
+  const titre = document.createElement('h2');
+  titre.className = 'panneau-titre';
+  titre.textContent = notre ? 'Notre tracker' : cible.tracker.name + ' (' + cible.tracker.group + ')';
+  // replaceChildren = on remet le titre + les cartes à jour d'un coup.
+  panneau.replaceChildren(titre, ...plants.map(creerCarte));
+}
 
 // Appelée quand la caméra RECONNAÎT un tracker.
 async function trackerTrouve(cible) {
   visible = cible;
-  statut.hidden = true; // on cache le message "Visez un tracker"
-
-  // On est devant notre tracker ou celui d'un autre groupe ?
-  const notre = cible.tracker.slug === MON_TRACKER;
-
-  // On met un titre dans le panneau.
-  const titre = document.createElement('h2');
-  titre.className = 'panneau-titre';
-  titre.textContent = notre ? 'Notre tracker' : cible.tracker.name + ' (' + cible.tracker.group + ')';
-  panneau.replaceChildren(titre);
+  statut.hidden = true;   // on cache le message "Visez un tracker"
   panneau.hidden = false; // on montre le panneau
-
-  // On va chercher les plantes de ce tracker.
-  const plants = await lirePlants(cible.plants);
-  // Le temps que l'API réponde, on a pu viser un autre tracker :
-  // on vérifie qu'on vise toujours le même avant d'afficher ses plantes.
-  if (visible === cible) panneau.append(...plants.map(creerCarte));
+  await majPanneau(cible);
+  // Comme le dashboard, on rafraîchit les mesures du panneau chaque minute.
+  clearInterval(rafraichir);
+  rafraichir = setInterval(() => majPanneau(cible), 60 * 1000);
 }
 
 // Appelée quand la caméra PERD le tracker.
 function trackerPerdu(cible) {
   if (visible !== cible) return; // ce n'était pas celui affiché : on ignore.
   visible = null;
-  panneau.hidden = true;  // on cache le panneau
-  statut.hidden = false;  // et on remontre le message
+  clearInterval(rafraichir);     // on arrête de rafraîchir quand le tracker disparaît
+  panneau.hidden = true;         // on cache le panneau
+  statut.hidden = false;         // et on remontre le message
 }
 
 // Si la caméra n'arrive pas à s'ouvrir, on explique pourquoi (au lieu d'un écran noir).

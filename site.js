@@ -121,7 +121,7 @@ async function majEvolution(heures){
   if(pts.length){
     const d=new Date(pts[0].t);
     // Sur 7 j / 30 j on affiche une date ; sur 24 h, une heure.
-    $('#ev-axis').firstElementChild.textContent = heures>=168 ? d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}) : d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    $('#ev-axis').firstElementChild.textContent = heures>=168 ? d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',timeZone:'Europe/Paris'}) : d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
   }
 }
 
@@ -138,7 +138,8 @@ async function charger(){
 
     // 2) En-tête (sous-titre + date du jour + sous-titre de la carte "Nos cistes").
     $('#sub').textContent = `Mes plantes · Zone ${tracker.name} · Données du capteur mises à jour ${frais}`;
-    $('#now').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    // On force l'heure de Paris (l'API donne de l'UTC) pour ne pas dépendre du réglage du téléphone.
+    $('#now').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'})+' · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
     $('#hero-sub').textContent = `Zone ${tracker.name} · ${frais}`;
 
     // 3) Liste des plantes (colonne de gauche).
