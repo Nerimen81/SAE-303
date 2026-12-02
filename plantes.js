@@ -55,6 +55,50 @@ function creerFiche(p) {
   return el;
 }
 
+// Les mois (courts) pour la période de floraison.
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+// Fabrique la carte d'une espèce du jardin : même mise en page que les fiches (fond fleuri + fleur).
+function creerCarteEspece(e) {
+  const fl = e.flowering;
+  const photo = e.photo;
+  const el = document.createElement('article');
+  el.className = 'card fiche';
+  el.id = e.slug;   // plantes.html#lomelosia-cretica arrive directement sur la carte
+  el.innerHTML = `
+    <div class="fiche-tete fleuri">
+      ${photo ? `<img class="fleur rond" src="${photo.thumbnails?.['320'] || photo.file_url}" alt="${photo.alt_text || e.common_name}" loading="lazy">` : ''}
+      <span class="kicker">${e.plant_count} plant${e.plant_count > 1 ? 's' : ''} au jardin</span>
+      <h2>${e.common_name}</h2>
+      <p class="meta"><i>${e.display_name}</i><br>${e.family || ''}</p>
+      ${fl ? `<span class="badge">Floraison ${MOIS[fl.start_month - 1]} → ${MOIS[fl.end_month - 1]}</span>` : ''}
+    </div>
+    <div class="fiche-corps">
+      <p class="resume">${e.summary || ''}</p>
+      <div class="tuiles">
+        <div class="tuile"><div class="k">Type</div><div class="v petit">${e.plant_type || '—'}</div></div>
+        <div class="tuile"><div class="k">Feuillage</div><div class="v petit">${e.foliage || '—'}</div></div>
+      </div>
+      <div class="tuile"><div class="k">Couleurs des fleurs</div><div class="v petit">${e.flower_colors || '—'}</div></div>
+      ${photo ? `<small class="legende">${photo.attribution || ''}</small>` : ''}
+    </div>`;
+  return el;
+}
+
+// Les espèces ne changent pas : on les charge une seule fois.
+async function chargerEspeces() {
+  try {
+    const especes = await lireEspeces();
+    document.querySelector('#nb-especes').textContent = especes.length + ' espèces · ' +
+      especes.reduce((n, e) => n + (e.plant_count || 0), 0) + ' plants';
+    document.querySelector('#especes').replaceChildren(...especes.map(creerCarteEspece));
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  } catch (e) {
+    document.querySelector('#especes').innerHTML = '<p class="vide">Fleurs du jardin indisponibles pour le moment.</p>';
+  }
+}
+chargerEspeces();
+
 let premierChargement = true;
 async function charger() {
   try {

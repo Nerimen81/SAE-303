@@ -114,6 +114,8 @@ function allerA(i){
 // Allume le bon point sous le carrousel.
 function majDots(){
   [...dotsEl.children].forEach((d,i)=>d.classList.toggle('on', i===indexDiapo));
+  // Le compteur "3 / 13" en haut à droite (pratique quand il y a beaucoup de fleurs).
+  $('#compteur').textContent = (indexDiapo+1)+' / '+diapos().length;
 }
 
 // Recrée les points (un par diapo) ; un clic sur un point affiche sa diapo.
@@ -186,6 +188,42 @@ function majCarrousel(tracker, plants){
   if(nouvelles || dotsEl.children.length!==diapos().length){ creerDots(); relancerAuto(); }
 }
 
+// Les mois en toutes lettres (courts), pour la période de floraison.
+const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+
+// Ajoute une diapo par ESPÈCE du jardin (toutes les fleurs), avec sa vraie photo.
+// Même mise en page que les cartes de nos cistes : fond fleuri + fleur ronde à droite.
+// La liste des espèces ne change pas : on ne la demande qu'une fois.
+let especesChargees = false;
+async function ajouterFleursDuJardin(){
+  if(especesChargees) return;
+  const especes = await lireEspeces();
+  especesChargees = true;
+  for(const e of especes){
+    if(e.slug === 'cistus-creticus-bali') continue;   // nos cistes ont déjà leurs diapos
+    const s=document.createElement('article');
+    s.className='slide fleuri slide-espece'; s.dataset.code=e.slug;
+    const fl=e.flowering;
+    const floraison = fl ? MOIS[fl.start_month-1]+' → '+MOIS[fl.end_month-1] : '';
+    // On garde seulement la 1re couleur ("rose, rouge, pourpre…" -> "rose").
+    const couleur = (e.flower_colors||'').split(/[,;(]/)[0].trim();
+    const photo = e.photo;
+    s.innerHTML = `
+      ${photo ? `<img class="fleur rond" src="${photo.thumbnails?.['320']||photo.file_url}" alt="${photo.alt_text||e.common_name}" loading="lazy">` : ''}
+      <span class="kicker">Fleur du jardin · ${e.plant_count} plant${e.plant_count>1?'s':''}</span>
+      <h3>${e.common_name}</h3>
+      <p class="meta"><i>${e.display_name}</i><br>${e.plant_type||''} · ${e.family||''}</p>
+      <div class="bas">
+        ${floraison ? `<span class="badge">Floraison ${floraison}</span>` : ''}
+        ${couleur ? `<span class="pill">${couleur}</span>` : ''}
+      </div>
+      ${photo ? `<span class="credit">${photo.attribution||''}</span>` : ''}
+      <a class="round-btn" href="plantes.html#${e.slug}" aria-label="Fiche ${e.common_name}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
+    slides.append(s);
+  }
+  creerDots(); relancerAuto();
+}
+
 // ===================================================================
 // LE GRAND GRAPHIQUE (24 h / 7 j / 30 j, et humidité / température / conductivité)
 // ===================================================================
@@ -243,7 +281,6 @@ async function charger(){
     // 2) En-tête.
     $('#sub').textContent = `${plants.map(p=>p.name).join(' & ')} · Zone ${tracker.name} · données du capteur ${frais}`;
     $('#now').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',...PARIS})+' · '+heure(Date.now());
-    $('#maj').textContent = 'Mis à jour '+frais;
 
     // 3) Les moyennes et l'état du sol.
     const h=moyenne(plants,'soil_moisture'), t=moyenne(plants,'soil_temperature'), ec=moyenne(plants,'soil_EC');
@@ -251,9 +288,8 @@ async function charger(){
 
     // Carte Humidité.
     $('#hum-val').innerHTML = `${fmt(h)}<i>%</i>`;
-    $('#hum-temp').textContent = `${fmt(t)} °C`;
     $('#hum-badge').textContent = lab;
-    $('#hum-cap').textContent = `Moyenne de ${plants.length} plante${plants.length>1?'s':''} · idéal entre 5 et 25 %`;
+    $('#hum-cap').textContent = `moyenne de ${plants.length} plante${plants.length>1?'s':''}`;
 
     // Tuiles indicateurs.
     $('#k-temp').innerHTML = `${fmt(t)}<small>°C</small>`;
@@ -268,17 +304,12 @@ async function charger(){
     $('#ev-ec').textContent = `${fmt(ec,2)} mS/cm`;
     $('#ev-sub').textContent = `Sonde ${dev?dev.device_id:''} · ${plants.map(p=>p.name).join(' & ')}`;
 
-    // 4) Liste des plantes + infos de zone.
+    // 4) Liste des plantes.
     $('#plants').replaceChildren(...plants.map(lignePlante));
-    $('#cap-zone').textContent = tracker.name;
-    const sp=plants[0]?.species||{};
-    $('#cap-espece').textContent = sp.display_name || sp.common_name || '—';
-    // La vraie photo de l'espèce (donnée par l'API), avec son crédit.
-    if(sp.photo) $('#espece').innerHTML = `<img src="${sp.photo.thumbnails?.['320']||sp.photo.file_url}" alt="${sp.photo.alt_text||''}" loading="lazy">
-      <p><b>${sp.common_name||''}</b><br>Arbuste de garrigue, aime le soleil et les sols secs.<small>${sp.photo.attribution||''}</small></p>`;
 
-    // 5) Le carrousel.
+    // 5) Le carrousel : nos cistes, puis toutes les fleurs du jardin.
     majCarrousel(tracker, plants);
+    ajouterFleursDuJardin().catch(()=>{});   // si ça échoue, on garde juste nos cistes
 
     // 6) Conseil du jour et mascotte selon l'état du sol.
     if(etat==='dry'){
@@ -328,23 +359,18 @@ $('#ev-stats').addEventListener('click', ev=>{
   dessinerGraphique();
 });
 
-// "Mes actions" : cocher / décocher, le compteur et le lien mascotte suivent.
-function majLien(){
+// "Mes actions" : cocher / décocher, et le compteur suit.
+function majActions(){
   const faites=document.querySelectorAll('.todo.done').length, total=document.querySelectorAll('.todo').length;
   $('#act-c').textContent = faites+' / '+total;
-  const niveau = Math.min(6, 2 + faites + interactions);   // plus tu t'occupes du jardin, plus le lien grandit
-  $('#lien-c').textContent = niveau+' / 6';
-  [...$('#lien-seg').children].forEach((s,i)=>s.classList.toggle('on', i<niveau));
 }
-let interactions = 0;
-document.querySelectorAll('.todo').forEach(t=>t.addEventListener('click',()=>{ t.classList.toggle('done'); majLien(); }));
+document.querySelectorAll('.todo').forEach(t=>t.addEventListener('click',()=>{ t.classList.toggle('done'); majActions(); }));
 // "Actions rapides" : un bouton actif à la fois + un petit message.
 document.querySelectorAll('.qbtn').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.qbtn').forEach(x=>x.classList.remove('on')); b.classList.add('on');
   $('#retour-action').textContent = b.dataset.msg;
-  interactions = Math.min(interactions+1, 1); majLien();
 }));
-majLien();
+majActions();
 
 // On charge les données tout de suite, puis toutes les 60 secondes.
 charger();

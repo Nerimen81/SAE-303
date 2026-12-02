@@ -83,6 +83,14 @@ function lirePlants(plants) {
   return Promise.all(plants.map((plant) => lireApi('/plants/' + plant.code)));
 }
 
+// Récupère toutes les ESPÈCES du jardin, avec le vrai nombre de plants de chacune.
+// (On compte dans la liste /plants : le champ plant_count de /species n'est pas à jour.)
+async function lireEspeces() {
+  const [especes, plants] = await Promise.all([lireApi('/species'), lireApi('/plants')]);
+  for (const e of especes) e.plant_count = plants.filter((p) => p.species?.slug === e.slug).length;
+  return especes;
+}
+
 // --- Afficher une mesure proprement ---
 
 // Transforme une mesure en texte lisible (ex. 15.2 -> "15,2 %").
