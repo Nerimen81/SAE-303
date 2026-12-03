@@ -390,6 +390,10 @@ a.plant:hover{background:rgba(var(--voile),.09);}
 }
 /* écran d'ordinateur bas (moins de 820 px) : on resserre encore */
 @media(min-width:1101px) and (min-height:700px) and (max-height:820px){
+  /* écran bas : on garde l'essentiel pour que rien ne soit coupé */
+  .dash .slide .bas{display:none;}
+  .dash .plantes .capteur{display:none;}
+
   .page-dash .top .sub{display:none;}
   .dash .evo-stats .mm{display:none;}
   .dash .es{padding:6px 10px;}
@@ -407,7 +411,7 @@ a.plant:hover{background:rgba(var(--voile),.09);}
   .dash .masc,.dash .hum,.dash .kpi{padding-top:12px;padding-bottom:12px;}
   .dash .hum{padding-bottom:0;}
 }
-@media(min-width:1101px) and (max-width:1380px) and (min-height:700px){
+@media(min-width:1101px) and (max-width:1520px) and (min-height:700px){
   .dash .plant .mini .pill:nth-child(2){display:none;}
   .dash .evo-stats .n{font-size:23px;}
 }
@@ -521,26 +525,28 @@ a.haut{color:inherit;}
 .en-ligne{width:9px;height:9px;border-radius:50%;background:#9be3a8;box-shadow:0 0 0 4px rgba(155,227,168,.2);}
 .titre-carte button.lien{font-size:13px;color:var(--brique-2);font-weight:600;}
 .messages{flex:1;min-height:200px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px;scroll-behavior:smooth;}
-.msg{display:flex;gap:10px;align-items:flex-end;max-width:88%;animation:arrive .35s both;}
-.msg .txt{padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.5;}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:94%;min-width:0;animation:arrive .35s both;}
+.msg .txt{min-width:0;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere;}
 .msg.pepin .txt{background:var(--creme);color:#4a1c2e;border-bottom-left-radius:6px;}
 .msg.pepin .txt b{color:var(--brique);}
 .msg.moi{align-self:flex-end;}
 .msg.moi .txt{background:var(--brique);color:#fff;border-bottom-right-radius:6px;}
-.av-msg{width:36px;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));}
+.av-msg{width:30px;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));}
 .msg-boutons{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
 .msg-boutons a,.msg-boutons button{font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--brique);color:#fff;}
 .ecrit{display:inline-flex;gap:4px;padding:4px 2px;}
 .ecrit i{width:7px;height:7px;border-radius:50%;background:#b07a88;animation:ecrit 1s infinite;}
 .ecrit i:nth-child(2){animation-delay:.15s;} .ecrit i:nth-child(3){animation-delay:.3s;}
 @keyframes ecrit{50%{transform:translateY(-4px);opacity:.4;}}
-.suggestions{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:2px;}
+.suggestions{display:flex;flex-wrap:wrap;gap:6px;flex:none;padding-bottom:2px;}
+/* on garde seulement les premières idées : elles tiennent sur 2 lignes, sans texte coupé */
+.suggestions button:nth-child(n+5){display:none;}
 .suggestions::-webkit-scrollbar{display:none;}
-.suggestions button{flex:none;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;
+.suggestions button{flex:none;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;
   background:rgba(var(--voile),.09);border:1px solid var(--stroke-2);color:var(--ink);transition:background .2s;}
 .suggestions button:hover{background:rgba(var(--voile),.18);}
 .saisie{display:flex;gap:10px;align-items:center;flex:none;}
-.saisie input{flex:1;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:rgba(var(--voile),.08);border:1px solid var(--stroke-2);
+.saisie input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:rgba(var(--voile),.08);border:1px solid var(--stroke-2);
   border-radius:999px;padding:12px 18px;outline:none;}
 .saisie input::placeholder{color:var(--ink-soft);}
 .saisie input:focus{border-color:var(--brique-2);background:rgba(var(--voile),.12);}
@@ -725,7 +731,7 @@ a.haut{color:inherit;}
 .ecouter[hidden]{display:none;}
 
 /* le haut-parleur sous les réponses de Pépin */
-.msg-ecoute{align-self:flex-end;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink-dim);
+.msg-ecoute{align-self:flex-end;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--ink-dim);
   background:rgba(var(--voile),.08);border:1px solid var(--stroke);}
 .msg-ecoute:hover{color:var(--ink);background:rgba(var(--voile),.16);}
 .msg-ecoute svg{width:16px;height:16px;}
@@ -765,24 +771,27 @@ html[data-theme="clair"]{
   color-scheme:light;
 }
 html[data-theme="clair"] body{
-  background:
-    radial-gradient(1100px 650px at 72% -12%, #f2c9d3 0%, transparent 62%),
-    radial-gradient(760px 560px at -8% 108%, rgba(217,71,43,.16) 0%, transparent 62%),
-    linear-gradient(180deg,#fbeee9 0%,#fbf1ee 45%,#f6e6e1 100%);
+  background:linear-gradient(180deg,#fbf7f5 0%,#f7f1ee 100%);
   background-attachment:fixed;}
-html[data-theme="clair"] .decor{background-color:#f3d3da;opacity:.55;}
-html[data-theme="clair"] .card{box-shadow:0 18px 44px -28px rgba(78,26,46,.45), inset 0 1px 0 #fff;}
+/* Mode clair épuré : le motif floral devient un simple filigrane, les cartes sont blanches et sobres */
+html[data-theme="clair"] .decor{background-color:#efe4e1;opacity:.16;filter:saturate(.35);}
+html[data-theme="clair"] .card{background:#fff;border-color:rgba(78,26,46,.08);
+  box-shadow:0 1px 2px rgba(78,26,46,.04), 0 10px 28px -20px rgba(78,26,46,.22);}
 html[data-theme="clair"] .mi:hover,html[data-theme="clair"] .mi.on{color:var(--ink);}
-html[data-theme="clair"] .menu{box-shadow:0 20px 50px -30px rgba(78,26,46,.5);}
-html[data-theme="clair"] .round-btn.ghost{border-color:rgba(78,26,46,.4);}
+html[data-theme="clair"] .menu{background:#fff;border-color:rgba(78,26,46,.08);box-shadow:0 10px 30px -22px rgba(78,26,46,.35);}
+html[data-theme="clair"] .b-confort{background:#fff;border-color:rgba(78,26,46,.1);}
+html[data-theme="clair"] .round-btn.ghost{border-color:rgba(78,26,46,.25);}
 /* le logo est blanc : on le teinte en prune pour qu'il se voie sur le menu clair */
 html[data-theme="clair"] .menu-logo img{filter:brightness(.32) sepia(1) hue-rotate(290deg) saturate(3.5);}
 /* les couleurs d'état, plus foncées pour rester lisibles sur fond clair */
 html[data-theme="clair"] .e-ok:not(.badge),html[data-theme="clair"] .statut-ok{color:#2f7a4a;}
 html[data-theme="clair"] .en-ligne{background:#2f7a4a;}
 html[data-theme="clair"] .e-wet:not(.badge){color:#2d6fa3;}
-/* la bulle de Pépin se détache du fond blanc des cartes */
-html[data-theme="clair"] .bubble{background:#f7e0e2;}
+/* bulles de Pépin et petits encadrés : un gris chaud très léger au lieu du rose */
+html[data-theme="clair"] .bubble,html[data-theme="clair"] .msg.pepin .txt{background:#f5efed;}
+html[data-theme="clair"] .perso-stats div,html[data-theme="clair"] .suggestions button,html[data-theme="clair"] .saisie input{background:#f8f4f2;}
+html[data-theme="clair"] .raccourcis a{background:#f5efed;}
+html[data-theme="clair"] .halo{opacity:.18;}
 
 /* Les cartes "fleuries" bordeaux et les photos gardent leurs couleurs sombres (c'est l'identité Cistea) :
    on y remet les couleurs du mode sombre, pour que le texte reste clair dessus. */
@@ -827,4 +836,28 @@ html[data-texte="grand"] .evo-card .chart svg{height:220px;}
 html[data-anim="non"] *,html[data-anim="non"] *::before,html[data-anim="non"] *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important;}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
+}
+
+/* ---------- Ajustements responsive (chat, ordinateur bas, petits mobiles) ---------- */
+/* Ordinateur avec un écran pas assez haut pour tout voir d'un coup : la page défile normalement,
+   et la discussion garde une hauteur confortable. */
+@media(min-width:1101px) and (max-height:699px){
+  .assist{grid-template-rows:none !important;}
+  .messages{max-height:min(62vh,520px);}
+}
+/* Mobile : les messages prennent toute la largeur, textes un peu plus petits */
+@media(max-width:600px){
+  .chat{padding:16px 14px 12px;}
+  .msg{max-width:100%;}
+  .msg .txt{font-size:13px;}
+  .msg-boutons a,.msg-boutons button{font-size:12px;padding:5px 11px;}
+  .messages{min-height:160px;max-height:58vh;}
+  .suggestions button:nth-child(n+4){display:none;}
+  .suggestions button{font-size:11.5px;padding:6px 10px;}
+  .saisie input{font-size:13.5px;padding:11px 15px;}
+}
+/* Très petits écrans (iPhone SE…) */
+@media(max-width:380px){
+  .msg-ecoute{display:none;}
+  .perso-stats b{font-size:16px;}
 }
